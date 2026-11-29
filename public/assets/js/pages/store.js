@@ -32,7 +32,7 @@ async function loadStoreCatalog() {
         renderCatalog();
     } catch (e) {
         document.getElementById('pos-catalog-container').innerHTML =
-            '<p class="text-muted text-center">Error al cargar el catálogo.</p>';
+            "<p class=\"text-muted text-center\"><span data-i18n>Error al cargar el catálogo.</span></p>";
     }
 }
 
@@ -41,16 +41,16 @@ function updateStoreMetrics() {
     const lowStock = storeProducts.filter(p => p.stock <= p.min_stock).length;
     const inventoryValue = storeProducts.reduce((sum, p) => sum + (p.sale_price * p.stock), 0);
 
-    document.getElementById('metric-products-count').textContent = count;
-    document.getElementById('metric-low-stock').textContent = lowStock;
-    document.getElementById('metric-inventory-value').textContent = `S/ ${inventoryValue.toFixed(2)}`;
+    HotelI18n.setText(document.getElementById('metric-products-count'), count);
+    HotelI18n.setText(document.getElementById('metric-low-stock'), lowStock);
+    HotelI18n.setText(document.getElementById('metric-inventory-value'), HotelI18n.message("S/ {0}", [inventoryValue.toFixed(2)]));
 }
 
 function renderCatalog() {
     const container = document.getElementById('pos-catalog-container');
 
     if (storeProducts.length === 0) {
-        container.innerHTML = '<p class="text-muted text-center">No hay productos registrados. Use el botón "Nuevo Producto" para comenzar.</p>';
+        container.innerHTML = "<p class=\"text-muted text-center\"><span data-i18n>No hay productos registrados. Use el botón \"Nuevo Producto\" para comenzar.</span></p>";
         return;
     }
 
@@ -60,8 +60,8 @@ function renderCatalog() {
         const isOutOfStock = product.stock <= 0;
         const stockClass = isOutOfStock ? 'stock-out' : (isLowStock ? 'stock-low' : '');
         const stockLabel = isOutOfStock ? 'SIN STOCK' : `Stock: ${product.stock}`;
-        const lowBadge = isLowStock ? '<span class="badge-low-stock">⚠️ Bajo</span>' : '';
-        const outBadge = isOutOfStock ? '<span class="badge-low-stock" style="color:#ef4444;background:rgba(239,68,68,0.2)">❌ Agotado</span>' : '';
+        const lowBadge = isLowStock ? "<span class=\"badge-low-stock\"><span data-i18n>⚠️ Bajo</span></span>" : '';
+        const outBadge = isOutOfStock ? "<span class=\"badge-low-stock\" style=\"color:#ef4444;background:rgba(239,68,68,0.2)\"><span data-i18n>❌ Agotado</span></span>" : '';
         const disabled = isOutOfStock ? 'disabled' : '';
 
         const searchData = `${product.name} ${product.sku || ''}`.toLowerCase();
@@ -70,9 +70,9 @@ function renderCatalog() {
             <div class="pos-product-card" data-search="${searchData}" data-product-id="${product.id}">
                 ${lowBadge}${outBadge}
                 <span class="product-name">${escapeHtml(product.name)}</span>
-                <span class="product-price">S/ ${Number.parseFloat(product.sale_price).toFixed(2)}</span>
-                <span class="product-stock ${stockClass}">${stockLabel}</span>
-                <button type="button" class="btn btn-sm btn-primary btn-add-cart" onclick="addToCart(${product.id})" ${disabled}>➕ Agregar</button>
+                <span class="product-price"><span data-i18n>S/ </span>${Number.parseFloat(product.sale_price).toFixed(2)}</span>
+                <span class="product-stock ${stockClass}"><span data-i18n>${stockLabel}</span></span>
+                <button type="button" class="btn btn-sm btn-primary btn-add-cart" onclick="addToCart(${product.id})" ${disabled}><span data-i18n>➕ Agregar</span></button>
             </div>
         `;
     });
@@ -100,7 +100,7 @@ function addToCart(productId) {
     if (existing) {
         if (existing.quantity >= product.stock) {
             if (typeof showToast === 'function') {
-                showToast(`Stock máximo alcanzado para "${product.name}".`, 'warning');
+                showToast(HotelI18n.message("Stock máximo alcanzado para \"{0}\".", [product.name]), 'warning');
             }
             return;
         }
@@ -109,7 +109,7 @@ function addToCart(productId) {
     } else {
         if (product.stock <= 0) {
             if (typeof showToast === 'function') {
-                showToast(`"${product.name}" está agotado.`, 'error');
+                showToast(HotelI18n.message("\"{0}\" está agotado.", [product.name]), 'error');
             }
             return;
         }
@@ -138,7 +138,7 @@ function changeCartQty(productId, delta) {
 
     if (newQty > item.max_stock) {
         if (typeof showToast === 'function') {
-            showToast(`Stock máximo: ${item.max_stock} unidades.`, 'warning');
+            showToast(HotelI18n.message("Stock máximo: {0} unidades.", [item.max_stock]), 'warning');
         }
         return;
     }
@@ -165,8 +165,8 @@ function renderCart() {
     const btnCharge = document.getElementById('btn-charge-room');
 
     if (storeCart.length === 0) {
-        listEl.innerHTML = '<li class="cart-empty-msg">El carrito está vacío.</li>';
-        totalEl.textContent = 'S/ 0.00';
+        listEl.innerHTML = "<li class=\"cart-empty-msg\"><span data-i18n>El carrito está vacío.</span></li>";
+        HotelI18n.setText(totalEl, HotelI18n.message('S/ 0.00'));
         btnSell.disabled = true;
         btnCharge.disabled = true;
         return;
@@ -180,20 +180,20 @@ function renderCart() {
             <li class="cart-item">
                 <div class="cart-item-info">
                     <span class="cart-item-name">${escapeHtml(item.name)}</span>
-                    <span class="cart-item-subtotal">${item.quantity} × S/ ${item.unit_price.toFixed(2)} = S/ ${item.subtotal.toFixed(2)}</span>
+                    <span class="cart-item-subtotal">${item.quantity}<span data-i18n> × S/ </span>${item.unit_price.toFixed(2)}<span data-i18n> = S/ </span>${item.subtotal.toFixed(2)}</span>
                 </div>
                 <div class="cart-qty-controls">
-                    <button type="button" aria-label="Disminuir cantidad de ${escapeHtml(item.name)}" onclick="changeCartQty(${item.product_id}, -1)">−</button>
+                    <button type="button" data-i18n-attrs="aria-label" aria-label="Disminuir cantidad de ${escapeHtml(item.name)}" onclick="changeCartQty(${item.product_id}, -1)">−</button>
                     <span class="cart-qty-value">${item.quantity}</span>
-                    <button type="button" aria-label="Aumentar cantidad de ${escapeHtml(item.name)}" onclick="changeCartQty(${item.product_id}, 1)">+</button>
+                    <button type="button" data-i18n-attrs="aria-label" aria-label="Aumentar cantidad de ${escapeHtml(item.name)}" onclick="changeCartQty(${item.product_id}, 1)">+</button>
                 </div>
-                <button type="button" class="btn-remove-item" aria-label="Quitar ${escapeHtml(item.name)} del carrito" onclick="removeFromCart(${item.product_id})">🗑️</button>
+                <button type="button" class="btn-remove-item" data-i18n-attrs="aria-label" aria-label="Quitar ${escapeHtml(item.name)} del carrito" onclick="removeFromCart(${item.product_id})">🗑️</button>
             </li>
         `;
     });
 
     listEl.innerHTML = html;
-    totalEl.textContent = `S/ ${total.toFixed(2)}`;
+    HotelI18n.setText(totalEl, HotelI18n.message("S/ {0}", [total.toFixed(2)]));
     btnSell.disabled = false;
     btnCharge.disabled = false;
 }
@@ -211,7 +211,7 @@ function toggleStoreInvoiceFields() {
 function processDirectSale() {
     if (storeCart.length === 0) {
         if (typeof showToast === 'function') {
-            showToast('El carrito está vacío.', 'warning');
+            showToast(HotelI18n.message('El carrito está vacío.'), 'warning');
         }
         return;
     }
@@ -219,7 +219,7 @@ function processDirectSale() {
     const total = storeCart.reduce((sum, item) => sum + item.subtotal, 0);
     const amountEl = document.getElementById('store-checkout-total-amount');
     if (amountEl) {
-        amountEl.textContent = `S/ ${total.toFixed(2)}`;
+        HotelI18n.setText(amountEl, HotelI18n.message("S/ {0}", [total.toFixed(2)]));
     }
 
     const docTypeSelect = document.getElementById('store-checkout-doc-type');
@@ -252,13 +252,13 @@ async function executeStoreCheckout(event) {
         const company = document.getElementById('store-checkout-company').value.trim();
         if (ruc.length !== 11 || !/^\d+$/.test(ruc)) {
             if (typeof showToast === 'function') {
-                showToast('Para Factura Electrónica, el RUC debe tener exactamente 11 dígitos numéricos.', 'warning');
+                showToast(HotelI18n.message('Para Factura Electrónica, el RUC debe tener exactamente 11 dígitos numéricos.'), 'warning');
             }
             return;
         }
         if (!company) {
             if (typeof showToast === 'function') {
-                showToast('Debe ingresar la Razón Social para Factura.', 'warning');
+                showToast(HotelI18n.message('Debe ingresar la Razón Social para Factura.'), 'warning');
             }
             return;
         }
@@ -272,7 +272,7 @@ async function executeStoreCheckout(event) {
     const btnSubmit = document.getElementById('btn-submit-store-checkout');
     if (btnSubmit) {
         btnSubmit.disabled = true;
-        btnSubmit.textContent = '⏳ Procesando venta...';
+        HotelI18n.setText(btnSubmit, HotelI18n.message('⏳ Procesando venta...'));
     }
 
     try {
@@ -302,7 +302,7 @@ async function executeStoreCheckout(event) {
             const voucherUrl = result.data.data?.voucher_url || result.data.data?.pdf_url;
 
             if (typeof showToast === 'function') {
-                showToast(`✅ Venta #${saleData?.id || ''} procesada exitosamente. Comprobante ${invoiceData?.full_number || ''} emitido.`, 'success');
+                showToast(HotelI18n.message("✅ Venta #{0} procesada exitosamente. Comprobante {1} emitido.", [(saleData?.id ? HotelI18n.message(saleData?.id) : HotelI18n.message('')), (invoiceData?.full_number ? HotelI18n.message(invoiceData?.full_number) : HotelI18n.message(''))]), 'success');
             }
             clearCart();
             
@@ -318,9 +318,9 @@ loadStoreCatalog().catch(error => {
 
                 const actionsEl = document.getElementById('store-receipt-actions');
                 if (actionsEl) {
-                    let actHtml = `<a href="${escapeHtml(voucherUrl)}" target="_blank" class="btn btn-outline-success btn-sm">🖨️ Abrir Voucher</a> `;
+                    let actHtml = `<a href="${escapeHtml(voucherUrl)}" target="_blank" class="btn btn-outline-success btn-sm"><span data-i18n>🖨️ Abrir Voucher</span></a> `;
                     if (invoiceData?.id) {
-                        actHtml += `<button type="button" class="btn btn-warning btn-sm" onclick="triggerEscPosPrint(${invoiceData.id})">⚡ Imprimir ESC/POS</button>`;
+                        actHtml += `<button type="button" class="btn btn-warning btn-sm" onclick="triggerEscPosPrint(${invoiceData.id})"><span data-i18n>⚡ Imprimir ESC/POS</span></button>`;
                     }
                     actionsEl.innerHTML = actHtml;
                 }
@@ -330,7 +330,7 @@ loadStoreCatalog().catch(error => {
         } else {
             const errorMsg = result.data.message || 'Error al procesar la venta.';
             if (typeof showToast === 'function') {
-                showToast(`❌ ${errorMsg}`, 'error');
+                showToast(HotelI18n.message("❌ {0}", [errorMsg]), 'error');
             }
             if (errorMsg.includes('caja')) {
                 const alertBox = document.getElementById('store-cashbox-alert');
@@ -339,12 +339,12 @@ loadStoreCatalog().catch(error => {
         }
     } catch (e) {
         if (typeof showToast === 'function') {
-            showToast('❌ Error de conexión o servidor al procesar la venta.', 'error');
+            showToast(HotelI18n.message('❌ Error de conexión o servidor al procesar la venta.'), 'error');
         }
     } finally {
         if (btnSubmit) {
             btnSubmit.disabled = false;
-            btnSubmit.textContent = '💵 Confirmar Pago y Emitir Venta';
+            HotelI18n.setText(btnSubmit, HotelI18n.message('💵 Confirmar Pago y Emitir Venta'));
         }
     }
 }
@@ -356,7 +356,7 @@ function triggerEscPosPrint(invoiceId) {
         setTimeout(() => w.close(), 1000);
     }
     if (typeof showToast === 'function') {
-        showToast('Enviando comando de impresión a impresora térmica y apertura de gaveta...', 'info');
+        showToast(HotelI18n.message('Enviando comando de impresión a impresora térmica y apertura de gaveta...'), 'info');
     }
 }
 
@@ -369,7 +369,7 @@ async function openChargeToRoomModal() {
     document.getElementById('btn-confirm-charge-room').disabled = true;
 
     const listEl = document.getElementById('room-select-list');
-    listEl.innerHTML = '<p class="text-muted text-center">Cargando habitaciones...</p>';
+    listEl.innerHTML = "<p class=\"text-muted text-center\"><span data-i18n>Cargando habitaciones...</span></p>";
 
     openModal('modal-charge-room');
 
@@ -377,14 +377,14 @@ async function openChargeToRoomModal() {
         const result = await apiFetch('/api/rooms');
 
         if (result.data.status !== 'success' || !Array.isArray(result.data.data)) {
-            listEl.innerHTML = '<p class="text-muted text-center">Error al cargar habitaciones.</p>';
+            listEl.innerHTML = "<p class=\"text-muted text-center\"><span data-i18n>Error al cargar habitaciones.</span></p>";
             return;
         }
 
         occupiedRooms = result.data.data.filter(r => r.status === 'occupied' && r.current_stay);
 
         if (occupiedRooms.length === 0) {
-            listEl.innerHTML = '<p class="text-muted text-center">No hay habitaciones ocupadas actualmente.</p>';
+            listEl.innerHTML = "<p class=\"text-muted text-center\"><span data-i18n>No hay habitaciones ocupadas actualmente.</span></p>";
             return;
         }
 
@@ -397,17 +397,17 @@ async function openChargeToRoomModal() {
             html += `
                 <button type="button" class="room-select-option" data-room-id="${room.id}" aria-pressed="false" onclick="selectChargeRoom(${room.id}, this)">
                     <div class="room-info">
-                        <span class="room-number">🏨 Hab. ${room.number}</span>
+                        <span class="room-number"><span data-i18n>🏨 Hab. </span>${room.number}</span>
                         <span class="room-guest">${guestName}</span>
                     </div>
-                    <span class="room-balance">Saldo: S/ ${balance.toFixed(2)}</span>
+                    <span class="room-balance"><span data-i18n>Saldo: S/ </span>${balance.toFixed(2)}</span>
                 </button>
             `;
         });
 
         listEl.innerHTML = html;
     } catch (e) {
-        listEl.innerHTML = '<p class="text-muted text-center">Error de conexión.</p>';
+        listEl.innerHTML = "<p class=\"text-muted text-center\"><span data-i18n>Error de conexión.</span></p>";
     }
 }
 
@@ -446,7 +446,7 @@ async function confirmChargeToRoom() {
         if (result.data.status === 'success') {
             closeModal('modal-charge-room');
             if (typeof showToast === 'function') {
-                showToast('✅ Consumo cargado a la habitación exitosamente.', 'success');
+                showToast(HotelI18n.message('✅ Consumo cargado a la habitación exitosamente.'), 'success');
             }
             clearCart();
             
@@ -456,12 +456,12 @@ loadStoreCatalog().catch(error => {
 
         } else {
             if (typeof showToast === 'function') {
-                showToast(`❌ ${result.data.message || 'Error al cargar a la habitación.'}`, 'error');
+                showToast(HotelI18n.message("❌ {0}", [(result.data.message ? HotelI18n.message(result.data.message) : HotelI18n.message('Error al cargar a la habitación.'))]), 'error');
             }
         }
     } catch (e) {
         if (typeof showToast === 'function') {
-            showToast('❌ Error de conexión.', 'error');
+            showToast(HotelI18n.message('❌ Error de conexión.'), 'error');
         }
     }
 }
@@ -481,7 +481,7 @@ async function handleCreateProduct(event) {
 
     if (!name) {
         if (typeof showToast === 'function') {
-            showToast('El nombre del producto es obligatorio.', 'warning');
+            showToast(HotelI18n.message('El nombre del producto es obligatorio.'), 'warning');
         }
         return;
     }
@@ -506,7 +506,7 @@ async function handleCreateProduct(event) {
             closeModal('modal-create-product');
             document.getElementById('form-create-product').reset();
             if (typeof showToast === 'function') {
-                showToast(`✅ Producto "${name}" registrado exitosamente.`, 'success');
+                showToast(HotelI18n.message("✅ Producto \"{0}\" registrado exitosamente.", [name]), 'success');
             }
             
 loadStoreCatalog().catch(error => {
@@ -515,12 +515,12 @@ loadStoreCatalog().catch(error => {
 
         } else {
             if (typeof showToast === 'function') {
-                showToast(`❌ ${result.data.message || 'Error al crear el producto.'}`, 'error');
+                showToast(HotelI18n.message("❌ {0}", [(result.data.message ? HotelI18n.message(result.data.message) : HotelI18n.message('Error al crear el producto.'))]), 'error');
             }
         }
     } catch (e) {
         if (typeof showToast === 'function') {
-            showToast('❌ Error de conexión al crear el producto.', 'error');
+            showToast(HotelI18n.message('❌ Error de conexión al crear el producto.'), 'error');
         }
     }
 }

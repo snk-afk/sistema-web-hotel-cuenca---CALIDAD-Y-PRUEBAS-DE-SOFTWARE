@@ -48,7 +48,7 @@ async function loadFoliosData() {
         updateMetrics();
         renderFoliosTable();
         applyUrlParams();
-    } catch (e) {
+        } catch {
         renderEmptyTable('Error de conexión al cargar folios.');
     }
 }
@@ -59,18 +59,18 @@ function updateMetrics() {
     const totalPayments = openFolios.reduce((sum, f) => sum + f.total_payments, 0);
     const totalPending = openFolios.reduce((sum, f) => sum + f.pending_balance, 0);
 
-    document.getElementById('metric-folios-open').textContent = openFolios.length;
-    document.getElementById('metric-total-charges').textContent = `S/ ${totalCharges.toFixed(2)}`;
-    document.getElementById('metric-total-payments').textContent = `S/ ${totalPayments.toFixed(2)}`;
-    document.getElementById('metric-pending-balance').textContent = `S/ ${totalPending.toFixed(2)}`;
+    HotelI18n.setText(document.getElementById('metric-folios-open'), openFolios.length);
+    HotelI18n.setText(document.getElementById('metric-total-charges'), HotelI18n.message("S/ {0}", [totalCharges.toFixed(2)]));
+    HotelI18n.setText(document.getElementById('metric-total-payments'), HotelI18n.message("S/ {0}", [totalPayments.toFixed(2)]));
+    HotelI18n.setText(document.getElementById('metric-pending-balance'), HotelI18n.message("S/ {0}", [totalPending.toFixed(2)]));
 
     const allCount = foliosData.length;
     const openCount = openFolios.length;
     const closedCount = foliosData.filter(f => f.status === 'closed').length;
 
-    document.getElementById('tab-count-all').textContent = allCount;
-    document.getElementById('tab-count-open').textContent = openCount;
-    document.getElementById('tab-count-closed').textContent = closedCount;
+    HotelI18n.setText(document.getElementById('tab-count-all'), allCount);
+    HotelI18n.setText(document.getElementById('tab-count-open'), openCount);
+    HotelI18n.setText(document.getElementById('tab-count-closed'), closedCount);
 }
 
 function renderFoliosTable() {
@@ -84,8 +84,8 @@ function renderFoliosTable() {
     let html = '';
     foliosData.forEach(folio => {
         const statusBadge = folio.status === 'open'
-            ? '<span class="folio-status-open">📂 Abierto</span>'
-            : '<span class="folio-status-closed">🔒 Cerrado</span>';
+            ? "<span class=\"folio-status-open\"><span data-i18n>📂 Abierto</span></span>"
+            : "<span class=\"folio-status-closed\"><span data-i18n>🔒 Cerrado</span></span>";
 
         const balanceClass = folio.pending_balance > 0 ? 'text-danger' : 'text-success';
         const balanceText = folio.pending_balance > 0
@@ -97,14 +97,14 @@ function renderFoliosTable() {
         html += `
             <tr data-status="${folio.status}" data-search="${searchStr}" data-stay-id="${folio.stay_id}">
                 <td><strong>#${folio.folio_id}</strong></td>
-                <td>Hab. ${folio.room_number} <small class="text-muted">(${folio.category_name})</small></td>
+                <td><span data-i18n>Hab. </span>${folio.room_number} <small class="text-muted">(${folio.category_name})</small></td>
                 <td>${folio.guest_name}</td>
                 <td>${statusBadge}</td>
-                <td>S/ ${Number(folio.total_charges).toFixed(2)}</td>
-                <td>S/ ${Number(folio.total_payments).toFixed(2)}</td>
+                <td><span data-i18n>S/ </span>${Number(folio.total_charges).toFixed(2)}</td>
+                <td><span data-i18n>S/ </span>${Number(folio.total_payments).toFixed(2)}</td>
                 <td><strong class="${balanceClass}">${balanceText}</strong></td>
                 <td>
-                    <button class="btn btn-sm btn-outline-info" onclick="openFolioDetailModal(${folio.stay_id})">📋 Ver Detalle</button>
+                    <button class="btn btn-sm btn-outline-info" onclick="openFolioDetailModal(${folio.stay_id})"><span data-i18n>📋 Ver Detalle</span></button>
                 </td>
             </tr>
         `;
@@ -219,7 +219,7 @@ function openFolioDetailModal(stayId, updateUrl = true) {
 
     if (!folio) {
         if (typeof showToast === 'function') {
-            showToast(`Folio para estancia #${stayId} no encontrado.`, 'warning');
+            showToast(HotelI18n.message("Folio para estancia #{0} no encontrado.", [stayId]), 'warning');
         }
         return;
     }
@@ -231,17 +231,14 @@ function openFolioDetailModal(stayId, updateUrl = true) {
     }
 
     // Title
-    document.getElementById('folio-detail-title').textContent =
-        `📋 Folio #${folio.folio_id} — Hab. ${folio.room_number} — ${folio.guest_name}`;
+    HotelI18n.setText(document.getElementById('folio-detail-title'), HotelI18n.message("📋 Folio #{0} — Hab. {1} — {2}", [folio.folio_id, folio.room_number, folio.guest_name]));
 
     // Summary
-    document.getElementById('folio-detail-charges').textContent = `S/ ${Number(folio.total_charges).toFixed(2)}`;
-    document.getElementById('folio-detail-payments').textContent = `S/ ${Number(folio.total_payments).toFixed(2)}`;
+    HotelI18n.setText(document.getElementById('folio-detail-charges'), HotelI18n.message("S/ {0}", [Number(folio.total_charges).toFixed(2)]));
+    HotelI18n.setText(document.getElementById('folio-detail-payments'), HotelI18n.message("S/ {0}", [Number(folio.total_payments).toFixed(2)]));
 
     const balanceEl = document.getElementById('folio-detail-balance');
-    balanceEl.textContent = Number(folio.pending_balance) > 0
-        ? `S/ ${Number(folio.pending_balance).toFixed(2)}`
-        : 'S/ 0.00 ✅ Pagado';
+    HotelI18n.setText(balanceEl, Number(folio.pending_balance) > 0 ? HotelI18n.message("S/ {0}", [Number(folio.pending_balance).toFixed(2)]) : HotelI18n.message('S/ 0.00 ✅ Pagado'));
     balanceEl.className = Number(folio.pending_balance) > 0
         ? 'summary-value text-balance-positive'
         : 'summary-value text-balance-zero';
@@ -249,7 +246,7 @@ function openFolioDetailModal(stayId, updateUrl = true) {
     // Charges table
     const chargesBody = document.getElementById('folio-charges-body');
     if (folio.charges.length === 0) {
-        chargesBody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">Sin cargos registrados.</td></tr>';
+        chargesBody.innerHTML = "<tr><td colspan=\"5\" class=\"text-center text-muted\"><span data-i18n>Sin cargos registrados.</span></td></tr>";
     } else {
         const chargeTypeLabels = {
             'accommodation': '🏨 Alojamiento',
@@ -265,15 +262,15 @@ function openFolioDetailModal(stayId, updateUrl = true) {
             const typeLabel = chargeTypeLabels[c.charge_type] || c.charge_type;
             const amount = Number.parseFloat(c.total_amount);
             const amountClass = amount < 0 ? 'text-danger' : '';
-            const reversalBadge = amount < 0 ? ' <span class="badge-reversal">REVERSO</span>' : '';
+            const reversalBadge = amount < 0 ? " <span class=\"badge-reversal\"><span data-i18n>REVERSO</span></span>" : '';
 
             chargesHtml += `
                 <tr>
-                    <td>${typeLabel}${reversalBadge}</td>
+                    <td><span data-i18n>${typeLabel}</span>${reversalBadge}</td>
                     <td>${c.description}</td>
                     <td>${c.quantity}</td>
-                    <td>S/ ${Number.parseFloat(c.unit_price).toFixed(2)}</td>
-                    <td class="${amountClass}"><strong>S/ ${amount.toFixed(2)}</strong></td>
+                    <td><span data-i18n>S/ </span>${Number.parseFloat(c.unit_price).toFixed(2)}</td>
+                    <td class="${amountClass}"><strong><span data-i18n>S/ </span>${amount.toFixed(2)}</strong></td>
                 </tr>
             `;
         });
@@ -283,7 +280,7 @@ function openFolioDetailModal(stayId, updateUrl = true) {
     // Payments table
     const paymentsBody = document.getElementById('folio-payments-body');
     if (folio.payments.length === 0) {
-        paymentsBody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">Sin abonos registrados.</td></tr>';
+        paymentsBody.innerHTML = "<tr><td colspan=\"5\" class=\"text-center text-muted\"><span data-i18n>Sin abonos registrados.</span></td></tr>";
     } else {
         const paymentTypeLabels = {
             'advance': '💵 Adelanto',
@@ -307,9 +304,9 @@ function openFolioDetailModal(stayId, updateUrl = true) {
 
             paymentsHtml += `
                 <tr>
-                    <td>${typeLabel}</td>
-                    <td><strong class="text-success">S/ ${Number.parseFloat(p.amount).toFixed(2)}</strong></td>
-                    <td>${methodLabel}</td>
+                    <td><span data-i18n>${typeLabel}</span></td>
+                    <td><strong class="text-success"><span data-i18n>S/ </span>${Number.parseFloat(p.amount).toFixed(2)}</strong></td>
+                    <td><span data-i18n>${methodLabel}</span></td>
                     <td>${p.reference_number || '—'}</td>
                     <td>${p.created_at || '—'}</td>
                 </tr>

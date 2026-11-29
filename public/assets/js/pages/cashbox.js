@@ -79,21 +79,21 @@ function renderActiveShift() {
     });
 
     // Update Metrics
-    document.getElementById('metric-initial-cash').textContent = `S/ ${initialCash.toFixed(2)}`;
-    document.getElementById('metric-total-incomes').textContent = `S/ ${totalIncomes.toFixed(2)}`;
-    document.getElementById('metric-total-expenses').textContent = `S/ ${totalExpenses.toFixed(2)}`;
-    document.getElementById('metric-expected-cash').textContent = `S/ ${expectedCash.toFixed(2)}`;
+    HotelI18n.setText(document.getElementById('metric-initial-cash'), HotelI18n.message("S/ {0}", [initialCash.toFixed(2)]));
+    HotelI18n.setText(document.getElementById('metric-total-incomes'), HotelI18n.message("S/ {0}", [totalIncomes.toFixed(2)]));
+    HotelI18n.setText(document.getElementById('metric-total-expenses'), HotelI18n.message("S/ {0}", [totalExpenses.toFixed(2)]));
+    HotelI18n.setText(document.getElementById('metric-expected-cash'), HotelI18n.message("S/ {0}", [expectedCash.toFixed(2)]));
 
     // Shift Info Details
-    document.getElementById('shift-id-display').textContent = s.id;
-    document.getElementById('shift-opened-at-display').textContent = s.opened_at || '---';
-    document.getElementById('shift-movements-count').textContent = `${movements.length} registrados`;
-    document.getElementById('shift-digital-payments').textContent = `S/ ${totalDigital.toFixed(2)}`;
+    HotelI18n.setText(document.getElementById('shift-id-display'), s.id);
+    HotelI18n.setText(document.getElementById('shift-opened-at-display'), s.opened_at || HotelI18n.message('---'));
+    HotelI18n.setText(document.getElementById('shift-movements-count'), HotelI18n.message("{0} registrados", [movements.length]));
+    HotelI18n.setText(document.getElementById('shift-digital-payments'), HotelI18n.message("S/ {0}", [totalDigital.toFixed(2)]));
 
     // Movements Table
     const tbody = document.getElementById('table-cashbox-movements-body');
     if (movements.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-3">No hay movimientos registrados en este turno aún.</td></tr>';
+        tbody.innerHTML = "<tr><td colspan=\"6\" class=\"text-center text-muted py-3\"><span data-i18n>No hay movimientos registrados en este turno aún.</span></td></tr>";
         return;
     }
 
@@ -101,8 +101,8 @@ function renderActiveShift() {
     movements.forEach((m, idx) => {
         const isIncome = m.type === 'income';
         const typeBadge = isIncome
-            ? '<span class="badge-income">💰 Ingreso (+)</span>'
-            : '<span class="badge-expense">💸 Egreso (−)</span>';
+            ? "<span class=\"badge-income\"><span data-i18n>💰 Ingreso (+)</span></span>"
+            : "<span class=\"badge-expense\"><span data-i18n>💸 Egreso (−)</span></span>";
 
         const amountClass = isIncome ? 'text-success' : 'text-danger';
         const sign = isIncome ? '+' : '−';
@@ -123,8 +123,8 @@ function renderActiveShift() {
                 <td>${m.created_at || '---'}</td>
                 <td>${typeBadge}</td>
                 <td>${escapeHtml(m.concept || 'Movimiento de caja')}</td>
-                <td>${methodLabel}</td>
-                <td class="${amountClass}"><strong>${sign} S/ ${amt.toFixed(2)}</strong></td>
+                <td><span data-i18n>${methodLabel}</span></td>
+                <td class="${amountClass}"><strong>${sign}<span data-i18n> S/ </span>${amt.toFixed(2)}</strong></td>
             </tr>
         `;
     });
@@ -138,7 +138,7 @@ async function submitCashboxAction({ endpoint, payload, buttonId, pendingLabel, 
     const button = document.getElementById(buttonId);
     if (button) {
         button.disabled = true;
-        button.textContent = pendingLabel;
+        HotelI18n.setText(button, HotelI18n.message(pendingLabel));
     }
 
     try {
@@ -151,14 +151,14 @@ async function submitCashboxAction({ endpoint, payload, buttonId, pendingLabel, 
             onSuccess(result);
             loadCashboxShift().catch(error => console.error('Error al actualizar el turno de caja:', error));
         } else if (typeof showToast === 'function') {
-            showToast('❌ ' + (result.data.message || errorMessage), 'error');
+            showToast(HotelI18n.message('{0}{1}', [HotelI18n.message('❌ '), (result.data.message ? HotelI18n.message(result.data.message) : HotelI18n.message(errorMessage))]), 'error');
         }
     } catch (error) {
-        if (typeof showToast === 'function') showToast(connectionMessage, 'error');
+        if (typeof showToast === 'function') showToast(HotelI18n.message(connectionMessage), 'error');
     } finally {
         if (button) {
             button.disabled = false;
-            button.textContent = readyLabel;
+            HotelI18n.setText(button, HotelI18n.message(readyLabel));
         }
     }
 }
@@ -179,7 +179,7 @@ async function handleOpenShiftSubmit(event) {
         connectionMessage: '❌ Error de conexión al abrir turno.',
         onSuccess() {
             if (typeof showToast === 'function') {
-                showToast('✅ Turno de caja aperturado exitosamente.', 'success');
+                showToast(HotelI18n.message('✅ Turno de caja aperturado exitosamente.'), 'success');
             }
         },
     });
@@ -193,15 +193,15 @@ function updateMovementCategories() {
 
     if (type === 'income') {
         catSelect.innerHTML = `
-            <option value="petty_deposit">Aporte Extraordinario / Sencillo</option>
-            <option value="other_income">Otro Ingreso</option>
+            <option value="petty_deposit" data-i18n>Aporte Extraordinario / Sencillo</option>
+            <option value="other_income" data-i18n>Otro Ingreso</option>
         `;
     } else {
         catSelect.innerHTML = `
-            <option value="petty_expense">Gasto Menor / Insumos Urgentes</option>
-            <option value="delivery_taxi">Movilidad / Envíos</option>
-            <option value="services">Pago de Servicios</option>
-            <option value="other">Otro Egreso</option>
+            <option value="petty_expense" data-i18n>Gasto Menor / Insumos Urgentes</option>
+            <option value="delivery_taxi" data-i18n>Movilidad / Envíos</option>
+            <option value="services" data-i18n>Pago de Servicios</option>
+            <option value="other" data-i18n>Otro Egreso</option>
         `;
     }
 }
@@ -217,7 +217,7 @@ async function handleNewMovementSubmit(event) {
 
     if (!concept || amount <= 0) {
         if (typeof showToast === 'function') {
-            showToast('Ingrese un concepto válido y un monto mayor a 0.', 'warning');
+            showToast(HotelI18n.message('Ingrese un concepto válido y un monto mayor a 0.'), 'warning');
         }
         return;
     }
@@ -234,7 +234,7 @@ async function handleNewMovementSubmit(event) {
             closeModal('modal-new-movement');
             document.getElementById('form-new-movement').reset();
             if (typeof showToast === 'function') {
-                showToast('✅ Movimiento registrado exitosamente.', 'success');
+                showToast(HotelI18n.message('✅ Movimiento registrado exitosamente.'), 'success');
             }
         },
     });
@@ -248,8 +248,8 @@ function openCloseShiftModal() {
     const initialCash = Number.parseFloat(currentCashboxShift.initial_cash) || 0;
     const expectedCash = Number.parseFloat(currentCashboxShift.expected_cash) || 0;
 
-    document.getElementById('arqueo-initial-cash').textContent = `S/ ${initialCash.toFixed(2)}`;
-    document.getElementById('arqueo-expected-cash').textContent = `S/ ${expectedCash.toFixed(2)}`;
+    HotelI18n.setText(document.getElementById('arqueo-initial-cash'), HotelI18n.message("S/ {0}", [initialCash.toFixed(2)]));
+    HotelI18n.setText(document.getElementById('arqueo-expected-cash'), HotelI18n.message("S/ {0}", [expectedCash.toFixed(2)]));
 
     const declaredInput = document.getElementById('close-real-cash-declared');
     declaredInput.value = expectedCash.toFixed(2);
@@ -278,13 +278,13 @@ function calculateArqueoDifference() {
 function renderCashboxDifference(displayBox, diff) {
     if (Math.abs(diff) < 0.01) {
         displayBox.className = 'arqueo-difference-box balanced';
-        displayBox.textContent = '✅ DIFERENCIA: S/ 0.00 (CUADRADO PERFECTO)';
+        HotelI18n.setText(displayBox, HotelI18n.message('✅ DIFERENCIA: S/ 0.00 (CUADRADO PERFECTO)'));
     } else if (diff < 0) {
         displayBox.className = 'arqueo-difference-box shortage';
-        displayBox.textContent = `❌ DIFERENCIA: - S/ ${Math.abs(diff).toFixed(2)} (FALTANTE DE CAJA)`;
+        HotelI18n.setText(displayBox, HotelI18n.message("❌ DIFERENCIA: - S/ {0} (FALTANTE DE CAJA)", [Math.abs(diff).toFixed(2)]));
     } else {
         displayBox.className = 'arqueo-difference-box surplus';
-        displayBox.textContent = `⚠️ DIFERENCIA: + S/ ${diff.toFixed(2)} (SOBRANTE DE CAJA)`;
+        HotelI18n.setText(displayBox, HotelI18n.message("⚠️ DIFERENCIA: + S/ {0} (SOBRANTE DE CAJA)", [diff.toFixed(2)]));
     }
 }
 
@@ -321,7 +321,7 @@ async function handleCloseShiftModalSubmit(event) {
                 : `Turno cerrado con ${shiftResult.balance_status === 'shortage' ? 'FALTANTE' : 'SOBRANTE'} de S/ ${Math.abs(shiftResult.difference).toFixed(2)}.`;
 
             if (typeof showToast === 'function') {
-                showToast(`🔒 ${balanceMsg}`, 'success');
+                showToast(HotelI18n.message("🔒 {0}", [balanceMsg]), 'success');
             }
         },
     });
@@ -355,10 +355,10 @@ async function loadCashboxHistory() {
         if (result.ok && result.data.status === 'success') {
             renderShiftsHistory(result.data.data || []);
         } else {
-            tbody.innerHTML = '<tr><td colspan="11" class="text-center text-danger py-3">Error al cargar historial.</td></tr>';
+            tbody.innerHTML = "<tr><td colspan=\"11\" class=\"text-center text-danger py-3\"><span data-i18n>Error al cargar historial.</span></td></tr>";
         }
     } catch (e) {
-        tbody.innerHTML = '<tr><td colspan="11" class="text-center text-danger py-3">Error de conexión al obtener historial.</td></tr>';
+        tbody.innerHTML = "<tr><td colspan=\"11\" class=\"text-center text-danger py-3\"><span data-i18n>Error de conexión al obtener historial.</span></td></tr>";
     }
 }
 
@@ -367,7 +367,7 @@ function renderShiftsHistory(shifts) {
     if (!tbody) return;
 
     if (shifts.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="11" class="text-center text-muted py-3">No hay turnos registrados que coincidan con los filtros.</td></tr>';
+        tbody.innerHTML = "<tr><td colspan=\"11\" class=\"text-center text-muted py-3\"><span data-i18n>No hay turnos registrados que coincidan con los filtros.</span></td></tr>";
         return;
     }
 
@@ -375,17 +375,17 @@ function renderShiftsHistory(shifts) {
     shifts.forEach(s => {
         const isOpen = s.status === 'open';
         const statusBadge = isOpen
-            ? '<span class="badge badge-success">🔓 Abierto</span>'
-            : '<span class="badge badge-secondary">🔒 Cerrado</span>';
+            ? "<span class=\"badge badge-success\"><span data-i18n>🔓 Abierto</span></span>"
+            : "<span class=\"badge badge-secondary\"><span data-i18n>🔒 Cerrado</span></span>";
 
         let arqueoBadge = '<span class="text-muted">---</span>';
         if (!isOpen) {
             if (s.balance_status === 'balanced') {
-                arqueoBadge = '<span class="badge badge-success">✅ Cuadrado</span>';
+                arqueoBadge = "<span class=\"badge badge-success\"><span data-i18n>✅ Cuadrado</span></span>";
             } else if (s.balance_status === 'shortage') {
-                arqueoBadge = '<span class="badge badge-danger">❌ Faltante</span>';
+                arqueoBadge = "<span class=\"badge badge-danger\"><span data-i18n>❌ Faltante</span></span>";
             } else if (s.balance_status === 'surplus') {
-                arqueoBadge = '<span class="badge badge-warning">⚠️ Sobrante</span>';
+                arqueoBadge = "<span class=\"badge badge-warning\"><span data-i18n>⚠️ Sobrante</span></span>";
             }
         }
 
@@ -397,28 +397,28 @@ function renderShiftsHistory(shifts) {
         let diffHtml = '<span class="text-muted">---</span>';
         if (diff !== null) {
             if (Math.abs(diff) < 0.01) {
-                diffHtml = '<strong class="text-success">S/ 0.00</strong>';
+                diffHtml = "<strong class=\"text-success\"><span data-i18n>S/ 0.00</span></strong>";
             } else if (diff < 0) {
-                diffHtml = `<strong class="text-danger">- S/ ${Math.abs(diff).toFixed(2)}</strong>`;
+                diffHtml = `<strong class="text-danger"><span data-i18n>- S/ </span>${Math.abs(diff).toFixed(2)}</strong>`;
             } else {
-                diffHtml = `<strong class="text-warning">+ S/ ${diff.toFixed(2)}</strong>`;
+                diffHtml = `<strong class="text-warning"><span data-i18n>+ S/ </span>${diff.toFixed(2)}</strong>`;
             }
         }
 
         rowsHtml += `
             <tr>
                 <td><strong>#${s.id}</strong></td>
-                <td>Recepcionista (ID: ${s.user_id})</td>
+                <td><span data-i18n>Recepcionista (ID: </span>${s.user_id})</td>
                 <td><small>${s.opened_at || '---'}</small></td>
                 <td><small>${s.closed_at || '<em class="text-muted">En curso</em>'}</small></td>
-                <td>S/ ${initialCash.toFixed(2)}</td>
-                <td>S/ ${expectedCash.toFixed(2)}</td>
+                <td><span data-i18n>S/ </span>${initialCash.toFixed(2)}</td>
+                <td><span data-i18n>S/ </span>${expectedCash.toFixed(2)}</td>
                 <td>${declaredCash !== null ? `S/ ${declaredCash.toFixed(2)}` : '<em class="text-muted">---</em>'}</td>
                 <td>${diffHtml}</td>
                 <td>${statusBadge}</td>
                 <td>${arqueoBadge}</td>
                 <td>
-                    <button type="button" class="btn btn-xs btn-outline-info" onclick="openShiftDetailModal(${s.id})">🔍 Ver Detalle</button>
+                    <button type="button" class="btn btn-xs btn-outline-info" onclick="openShiftDetailModal(${s.id})"><span data-i18n>🔍 Ver Detalle</span></button>
                 </td>
             </tr>
         `;
@@ -432,21 +432,19 @@ async function openShiftDetailModal(shiftId) {
         const result = await apiFetch(`/api/cashbox/shift?id=${shiftId}`);
         if (!result.ok || result.data.status !== 'success') {
             if (typeof showToast === 'function') {
-                showToast(result.data.message || 'No se pudo cargar el turno.', 'error');
+                showToast((result.data.message ? HotelI18n.message(result.data.message) : HotelI18n.message('No se pudo cargar el turno.')), 'error');
             }
             return;
         }
 
         const s = result.data.data;
-        document.getElementById('detail-shift-id').textContent = s.id;
-        document.getElementById('detail-shift-user').textContent = `Usuario #${s.user_id}`;
-        document.getElementById('detail-shift-opened-at').textContent = s.opened_at || '---';
-        document.getElementById('detail-shift-closed-at').textContent = s.closed_at || 'En curso (Abierto)';
-        document.getElementById('detail-shift-initial-cash').textContent = `S/ ${(Number.parseFloat(s.initial_cash) || 0).toFixed(2)}`;
-        document.getElementById('detail-shift-expected-cash').textContent = `S/ ${(Number.parseFloat(s.expected_cash) || 0).toFixed(2)}`;
-        document.getElementById('detail-shift-declared-cash').textContent = s.real_cash_declared !== null
-            ? `S/ ${(Number.parseFloat(s.real_cash_declared) || 0).toFixed(2)}`
-            : 'No declarado';
+        HotelI18n.setText(document.getElementById('detail-shift-id'), s.id);
+        HotelI18n.setText(document.getElementById('detail-shift-user'), HotelI18n.message("Usuario #{0}", [s.user_id]));
+        HotelI18n.setText(document.getElementById('detail-shift-opened-at'), s.opened_at || HotelI18n.message('---'));
+        HotelI18n.setText(document.getElementById('detail-shift-closed-at'), s.closed_at || HotelI18n.message('En curso (Abierto)'));
+        HotelI18n.setText(document.getElementById('detail-shift-initial-cash'), HotelI18n.message("S/ {0}", [(Number.parseFloat(s.initial_cash) || 0).toFixed(2)]));
+        HotelI18n.setText(document.getElementById('detail-shift-expected-cash'), HotelI18n.message("S/ {0}", [(Number.parseFloat(s.expected_cash) || 0).toFixed(2)]));
+        HotelI18n.setText(document.getElementById('detail-shift-declared-cash'), s.real_cash_declared !== null ? HotelI18n.message("S/ {0}", [(Number.parseFloat(s.real_cash_declared) || 0).toFixed(2)]) : HotelI18n.message('No declarado'));
 
         const diffBox = document.getElementById('detail-shift-diff-box');
         if (s.difference !== null) {
@@ -455,12 +453,12 @@ async function openShiftDetailModal(shiftId) {
             diffBox.classList.add('mb-3');
         } else {
             diffBox.className = 'arqueo-difference-box balanced mb-3';
-            diffBox.textContent = '🔓 TURNO ACTIVO (BALANCE EN CURSO)';
+            HotelI18n.setText(diffBox, HotelI18n.message('🔓 TURNO ACTIVO (BALANCE EN CURSO)'));
         }
 
         const notesBox = document.getElementById('detail-shift-notes-box');
         if (s.notes) {
-            notesBox.textContent = `Observaciones: "${s.notes}"`;
+            HotelI18n.setText(notesBox, HotelI18n.message("Observaciones: \"{0}\"", [s.notes]));
             notesBox.style.display = 'block';
         } else {
             notesBox.style.display = 'none';
@@ -470,14 +468,14 @@ async function openShiftDetailModal(shiftId) {
         const movements = s.movements || [];
         const tbody = document.getElementById('table-detail-movements-body');
         if (movements.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-3">No hubo movimientos en este turno.</td></tr>';
+            tbody.innerHTML = "<tr><td colspan=\"6\" class=\"text-center text-muted py-3\"><span data-i18n>No hubo movimientos en este turno.</span></td></tr>";
         } else {
             let mHtml = '';
             movements.forEach((m, idx) => {
                 const isIncome = m.type === 'income';
                 const typeBadge = isIncome
-                    ? '<span class="badge-income">💰 Ingreso (+)</span>'
-                    : '<span class="badge-expense">💸 Egreso (−)</span>';
+                    ? "<span class=\"badge-income\"><span data-i18n>💰 Ingreso (+)</span></span>"
+                    : "<span class=\"badge-expense\"><span data-i18n>💸 Egreso (−)</span></span>";
                 const sign = isIncome ? '+' : '−';
                 const amt = Number.parseFloat(m.amount) || 0;
                 const amtClass = isIncome ? 'text-success' : 'text-danger';
@@ -488,8 +486,8 @@ async function openShiftDetailModal(shiftId) {
                         <td><small>${m.created_at || '---'}</small></td>
                         <td>${typeBadge}</td>
                         <td>${escapeHtml(m.concept || 'Movimiento')}</td>
-                        <td>${m.payment_method}</td>
-                        <td class="${amtClass}"><strong>${sign} S/ ${amt.toFixed(2)}</strong></td>
+                        <td><span data-i18n>${m.payment_method}</span></td>
+                        <td class="${amtClass}"><strong>${sign}<span data-i18n> S/ </span>${amt.toFixed(2)}</strong></td>
                     </tr>
                 `;
             });
@@ -499,7 +497,7 @@ async function openShiftDetailModal(shiftId) {
         openModal('modal-shift-detail');
     } catch (e) {
         if (typeof showToast === 'function') {
-            showToast('Error de conexión al cargar detalle.', 'error');
+            showToast(HotelI18n.message('Error de conexión al cargar detalle.'), 'error');
         }
     }
 }

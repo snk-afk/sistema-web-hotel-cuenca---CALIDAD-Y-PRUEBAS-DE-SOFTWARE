@@ -68,23 +68,23 @@ function filterTariffsTable() {
 // 🏨 ROOMS CRUD
 // ==========================================
 function openCreateRoomModal() {
-    document.getElementById('modal-room-title').textContent = '➕ Registrar Nueva Habitación';
+    HotelI18n.setText(document.getElementById('modal-room-title'), HotelI18n.message('➕ Registrar Nueva Habitación'));
     document.getElementById('room-form-id').value = '';
     document.getElementById('room-form-number').value = '';
     document.getElementById('room-form-floor').value = '1';
     document.getElementById('room-form-description').value = '';
-    document.getElementById('btn-save-room').textContent = 'Guardar Habitación';
+    HotelI18n.setText(document.getElementById('btn-save-room'), HotelI18n.message('Guardar Habitación'));
     openModal('modal-room-form');
 }
 
 function openEditRoomModal(id, number, floor, categoryId, description) {
-    document.getElementById('modal-room-title').textContent = `✏️ Editar Habitación ${number}`;
+    HotelI18n.setText(document.getElementById('modal-room-title'), HotelI18n.message("✏️ Editar Habitación {0}", [number]));
     document.getElementById('room-form-id').value = id;
     document.getElementById('room-form-number').value = number;
     document.getElementById('room-form-floor').value = floor;
     document.getElementById('room-form-category-id').value = categoryId;
     document.getElementById('room-form-description').value = description || '';
-    document.getElementById('btn-save-room').textContent = 'Actualizar Habitación';
+    HotelI18n.setText(document.getElementById('btn-save-room'), HotelI18n.message('Actualizar Habitación'));
     openModal('modal-room-form');
 }
 
@@ -113,14 +113,14 @@ async function handleRoomFormSubmit(e) {
         });
 
         if (res.ok) {
-            showToast(res.data.message || (isEdit ? 'Habitación actualizada exitosamente' : 'Habitación registrada exitosamente'));
+            showToast((res.data.message ? HotelI18n.message(res.data.message) : isEdit) ? HotelI18n.message('Habitación actualizada exitosamente') : HotelI18n.message('Habitación registrada exitosamente'));
             closeModal('modal-room-form');
             setTimeout(() => location.reload(), 600);
         } else {
-            showToast(res.data.message || 'Error al guardar habitación', 'error');
+            showToast((res.data.message ? HotelI18n.message(res.data.message) : HotelI18n.message('Error al guardar habitación')), 'error');
         }
     } catch (err) {
-        showToast('Error de comunicación con el servidor', 'error');
+        showToast(HotelI18n.message('Error de comunicación con el servidor'), 'error');
     }
 }
 
@@ -136,13 +136,13 @@ async function setRoomMaintenance(roomId) {
         });
 
         if (res.ok) {
-            showToast('🔧 Habitación puesta en estado de mantenimiento / avería');
+            showToast(HotelI18n.message('🔧 Habitación puesta en estado de mantenimiento / avería'));
             setTimeout(() => location.reload(), 600);
         } else {
-            showToast(res.data.message || 'No se pudo cambiar el estado', 'error');
+            showToast((res.data.message ? HotelI18n.message(res.data.message) : HotelI18n.message('No se pudo cambiar el estado')), 'error');
         }
     } catch (e) {
-        showToast('Error de comunicación', 'error');
+        showToast(HotelI18n.message('Error de comunicación'), 'error');
     }
 }
 
@@ -158,13 +158,13 @@ async function releaseRoomMaintenance(roomId) {
         });
 
         if (res.ok) {
-            showToast('✨ Habitación habilitada y disponible para hospedaje');
+            showToast(HotelI18n.message('✨ Habitación habilitada y disponible para hospedaje'));
             setTimeout(() => location.reload(), 600);
         } else {
-            showToast(res.data.message || 'Error al habilitar habitación', 'error');
+            showToast((res.data.message ? HotelI18n.message(res.data.message) : HotelI18n.message('Error al habilitar habitación')), 'error');
         }
     } catch (e) {
-        showToast('Error al habilitar habitación', 'error');
+        showToast(HotelI18n.message('Error al habilitar habitación'), 'error');
     }
 }
 
@@ -172,23 +172,23 @@ async function releaseRoomMaintenance(roomId) {
 // 🏷️ CATEGORIES CRUD
 // ==========================================
 function openCreateCategoryModal() {
-    document.getElementById('modal-cat-title').textContent = '🏷️ Registrar Nueva Categoría';
+    HotelI18n.setText(document.getElementById('modal-cat-title'), HotelI18n.message('🏷️ Registrar Nueva Categoría'));
     document.getElementById('cat-form-id').value = '';
     document.getElementById('cat-form-name').value = '';
     document.getElementById('cat-form-desc').value = '';
     document.getElementById('group-cat-active').style.display = 'none';
-    document.getElementById('btn-save-cat').textContent = 'Guardar Categoría';
+    HotelI18n.setText(document.getElementById('btn-save-cat'), HotelI18n.message('Guardar Categoría'));
     openModal('modal-category-form');
 }
 
 function openEditCategoryModal(id, name, description, isActive) {
-    document.getElementById('modal-cat-title').textContent = `✏️ Editar Categoría: ${name}`;
+    HotelI18n.setText(document.getElementById('modal-cat-title'), HotelI18n.message("✏️ Editar Categoría: {0}", [name]));
     document.getElementById('cat-form-id').value = id;
     document.getElementById('cat-form-name').value = name;
     document.getElementById('cat-form-desc').value = description || '';
     document.getElementById('cat-form-active').value = isActive;
     document.getElementById('group-cat-active').style.display = 'block';
-    document.getElementById('btn-save-cat').textContent = 'Actualizar Categoría';
+    HotelI18n.setText(document.getElementById('btn-save-cat'), HotelI18n.message('Actualizar Categoría'));
     openModal('modal-category-form');
 }
 
@@ -211,14 +211,14 @@ async function handleCategoryFormSubmit(e) {
         });
 
         if (res.ok) {
-            showToast(res.data.message || 'Categoría guardada exitosamente');
+            showToast((res.data.message ? HotelI18n.message(res.data.message) : HotelI18n.message('Categoría guardada exitosamente')));
             closeModal('modal-category-form');
             setTimeout(() => location.reload(), 600);
         } else {
-            showToast(res.data.message || 'Error al guardar categoría', 'error');
+            showToast((res.data.message ? HotelI18n.message(res.data.message) : HotelI18n.message('Error al guardar categoría')), 'error');
         }
     } catch (err) {
-        showToast('Error de comunicación con el servidor', 'error');
+        showToast(HotelI18n.message('Error de comunicación con el servidor'), 'error');
     }
 }
 
@@ -226,18 +226,18 @@ async function handleCategoryFormSubmit(e) {
 // 💵 TARIFFS CRUD
 // ==========================================
 function openCreateTariffModal() {
-    document.getElementById('modal-tariff-title').textContent = '💵 Registrar Nueva Tarifa';
+    HotelI18n.setText(document.getElementById('modal-tariff-title'), HotelI18n.message('💵 Registrar Nueva Tarifa'));
     document.getElementById('tariff-form-id').value = '';
     document.getElementById('tariff-form-name').value = '';
     document.getElementById('tariff-form-hours').value = '12';
     document.getElementById('tariff-form-price').value = '45.00';
     document.getElementById('group-tariff-active').style.display = 'none';
-    document.getElementById('btn-save-tariff').textContent = 'Guardar Tarifa';
+    HotelI18n.setText(document.getElementById('btn-save-tariff'), HotelI18n.message('Guardar Tarifa'));
     openModal('modal-tariff-form');
 }
 
 function openEditTariffModal(id, categoryId, name, hours, price, isActive) {
-    document.getElementById('modal-tariff-title').textContent = `✏️ Editar Tarifa: ${name}`;
+    HotelI18n.setText(document.getElementById('modal-tariff-title'), HotelI18n.message("✏️ Editar Tarifa: {0}", [name]));
     document.getElementById('tariff-form-id').value = id;
     document.getElementById('tariff-form-cat-id').value = categoryId;
     document.getElementById('tariff-form-name').value = name;
@@ -245,7 +245,7 @@ function openEditTariffModal(id, categoryId, name, hours, price, isActive) {
     document.getElementById('tariff-form-price').value = Number.parseFloat(price).toFixed(2);
     document.getElementById('tariff-form-active').value = isActive;
     document.getElementById('group-tariff-active').style.display = 'block';
-    document.getElementById('btn-save-tariff').textContent = 'Actualizar Tarifa';
+    HotelI18n.setText(document.getElementById('btn-save-tariff'), HotelI18n.message('Actualizar Tarifa'));
     openModal('modal-tariff-form');
 }
 
@@ -272,13 +272,13 @@ async function handleTariffFormSubmit(e) {
         });
 
         if (res.ok) {
-            showToast(res.data.message || 'Tarifa guardada exitosamente');
+            showToast((res.data.message ? HotelI18n.message(res.data.message) : HotelI18n.message('Tarifa guardada exitosamente')));
             closeModal('modal-tariff-form');
             setTimeout(() => location.reload(), 600);
         } else {
-            showToast(res.data.message || 'Error al guardar tarifa', 'error');
+            showToast((res.data.message ? HotelI18n.message(res.data.message) : HotelI18n.message('Error al guardar tarifa')), 'error');
         }
     } catch (err) {
-        showToast('Error de comunicación con el servidor', 'error');
+        showToast(HotelI18n.message('Error de comunicación con el servidor'), 'error');
     }
 }

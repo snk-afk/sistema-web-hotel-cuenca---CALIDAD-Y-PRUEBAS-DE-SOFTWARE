@@ -8,20 +8,20 @@
             type="button"
             class="close"
             onclick="closeModal('modal-checkout')"
-            aria-label="Cerrar ventana de checkout">
+            aria-label="Cerrar ventana de checkout" data-i18n-attrs="aria-label">
             &times;
         </button>
 
-        <h3>🔑 Checkout y Cobro de Habitación</h3>
+        <h3><span data-i18n>🔑 Checkout y Cobro de Habitación</span></h3>
 
         <form id="form-checkout" onsubmit="handleCheckoutSubmit(event)">
 
             <input type="hidden" id="checkout-room-id" name="room_id">
 
             <div class="form-group">
-                <label for="checkout-room-number">
+                <label for="checkout-room-number"><span data-i18n>
                     Habitación:
-                </label>
+                </span></label>
                 <input
                     type="text"
                     id="checkout-room-number"
@@ -30,9 +30,9 @@
             </div>
 
             <div class="form-group">
-                <label for="checkout-pending-balance">
+                <label for="checkout-pending-balance"><span data-i18n>
                     Total Pendiente a Cobrar (S/):
-                </label>
+                </span></label>
                 <input
                     type="text"
                     id="checkout-pending-balance"
@@ -41,35 +41,35 @@
             </div>
 
             <div class="form-group">
-                <label for="checkout-doc-type">
+                <label for="checkout-doc-type"><span data-i18n>
                     Comprobante de Pago:
-                </label>
+                </span></label>
                 <select
                     id="checkout-doc-type"
                     class="form-control">
-                    <option value="BOLETA">
+                    <option value="BOLETA" data-i18n>
                         Boleta Electrónica (B001)
                     </option>
-                    <option value="FACTURA">
+                    <option value="FACTURA" data-i18n>
                         Factura Electrónica (F001)
                     </option>
-                    <option value="NOTA_VENTA">
+                    <option value="NOTA_VENTA" data-i18n>
                         Nota de Venta / Ticket (NV01)
                     </option>
                 </select>
             </div>
 
             <div class="form-actions">
-                <button type="submit" class="btn btn-primary">
+                <button type="submit" class="btn btn-primary"><span data-i18n>
                     🧾 Cobrar y Hacer Checkout
-                </button>
+                </span></button>
 
                 <button
                     type="button"
                     class="btn btn-light"
-                    onclick="closeModal('modal-checkout')">
+                    onclick="closeModal('modal-checkout')"><span data-i18n>
                     Cancelar
-                </button>
+                </span></button>
             </div>
 
         </form>

@@ -11,26 +11,26 @@ async function loadDrawerPOSProducts() {
                         <span class="ns-room-modal__product-icon ns-drawer__product-icon">📦</span>
                         <div>
                             <h5 class="ns-room-modal__product-name ns-drawer__product-name">${p.name}</h5>
-                            <span class="ns-room-modal__product-stock ns-drawer__product-stock">Stock: ${p.stock}</span>
+                            <span class="ns-room-modal__product-stock ns-drawer__product-stock"><span data-i18n>Stock: </span>${p.stock}</span>
                         </div>
                     </div>
                     <div class="ns-room-modal__product-footer ns-drawer__product-footer">
-                        <div class="ns-room-modal__product-price ns-drawer__product-price">S/ ${Number.parseFloat(p.sale_price).toFixed(2)}</div>
-                        <button type="button" class="ns-room-modal__btn ns-room-modal__btn--primary" style="width: auto; padding: 6px 14px; font-size: 0.82rem;" onclick="handleDrawerAddPOSProduct(${p.id}, '${p.name.replace(/'/g, "\\'")}', ${Number.parseFloat(p.sale_price).toFixed(2)   })">➕ Cargar</button>
+                        <div class="ns-room-modal__product-price ns-drawer__product-price"><span data-i18n>S/ </span>${Number.parseFloat(p.sale_price).toFixed(2)}</div>
+                        <button type="button" class="ns-room-modal__btn ns-room-modal__btn--primary" style="width: auto; padding: 6px 14px; font-size: 0.82rem;" onclick="handleDrawerAddPOSProduct(${p.id}, '${p.name.replace(/'/g, "\\'")}', ${Number.parseFloat(p.sale_price).toFixed(2)})"><span data-i18n>➕ Cargar</span></button>
                     </div>
                 </div>
             `).join('');
         } else {
-            container.innerHTML = '<p class="text-muted">No hay productos disponibles en el catálogo de tienda.</p>';
+            container.innerHTML = "<p class=\"text-muted\"><span data-i18n>No hay productos disponibles en el catálogo de tienda.</span></p>";
         }
     } catch (e) {
-        container.innerHTML = '<p class="text-muted">Error al cargar el catálogo de tienda.</p>';
+        container.innerHTML = "<p class=\"text-muted\"><span data-i18n>Error al cargar el catálogo de tienda.</span></p>";
     }
 }
 
 async function handleDrawerAddPOSProduct(productId, productName, salePrice) {
     if (typeof currentDrawerRoomId === 'undefined' || !currentDrawerRoomId) {
-        showToast('Abra una habitación ocupada para cargar consumos', 'warning');
+        showToast(HotelI18n.message('Abra una habitación ocupada para cargar consumos'), 'warning');
         return;
     }
 
@@ -44,7 +44,7 @@ async function handleDrawerAddPOSProduct(productId, productName, salePrice) {
         });
 
         if (res.ok) {
-            showToast(`✅ Cargado a Habitación: ${productName} (S/ ${Number.parseFloat(salePrice).toFixed(2)})`);
+            showToast(HotelI18n.message("✅ Cargado a Habitación: {0} (S/ {1})", [productName, Number.parseFloat(salePrice).toFixed(2)]));
             
         if (typeof loadDrawerFolioData === 'function') {
             loadDrawerFolioData(currentDrawerRoomId).catch(error => {
@@ -53,9 +53,9 @@ async function handleDrawerAddPOSProduct(productId, productName, salePrice) {
 }
 
         } else {
-            showToast(res.data.message || 'Error al cargar producto a la habitación', 'error');
+            showToast((res.data.message ? HotelI18n.message(res.data.message) : HotelI18n.message('Error al cargar producto a la habitación')), 'error');
         }
     } catch (e) {
-        showToast('Error de comunicación al registrar consumo', 'error');
+        showToast(HotelI18n.message('Error de comunicación al registrar consumo'), 'error');
     }
 }

@@ -3,6 +3,30 @@ let currentRoomCategoryId = 1;
 let globalTariffsCatalog = [];
 let drawerTimerInterval = null;
 
+function roomCalendarLocale() {
+    return {
+        code: HotelI18n.language,
+        week: { dow: 1, doy: 4 },
+        buttonText: {
+            today: HotelI18n.translate('Hoy'), month: HotelI18n.translate('Mes'),
+            week: HotelI18n.translate('Semana'), day: HotelI18n.translate('Día'), list: HotelI18n.translate('Agenda')
+        },
+        buttonHints: { prev: HotelI18n.translate('Anterior'), next: HotelI18n.translate('Siguiente'), today: HotelI18n.translate('Hoy') },
+        weekText: HotelI18n.translate('Semana'),
+        allDayText: HotelI18n.translate('Todo el día'),
+        moreLinkText: HotelI18n.translate('más'),
+        noEventsText: HotelI18n.translate('No hay reservas para mostrar')
+    };
+}
+
+document.addEventListener('hotel:languagechange', () => {
+    if (typeof roomFullCalendarInstance !== 'undefined' && roomFullCalendarInstance) {
+        const locale = roomCalendarLocale();
+        roomFullCalendarInstance.setOption('locale', locale);
+        roomFullCalendarInstance.setOption('buttonText', locale.buttonText);
+    }
+});
+
 document.addEventListener('DOMContentLoaded', () => {
     void loadTariffsCatalog();
 });
@@ -28,7 +52,7 @@ function calculateAdvanceBalance() {
     const remaining = Math.max(0, price - advance);
 
     if (balanceDisplay) {
-        balanceDisplay.textContent = `S/ ${remaining.toFixed(2)}`;
+        HotelI18n.setText(balanceDisplay, HotelI18n.message("S/ {0}", [remaining.toFixed(2)]));
         if (remaining === 0) {
             balanceDisplay.className = 'text-success';
         } else {
@@ -54,18 +78,18 @@ function populateTariffSelectForCategory(categoryId) {
     const matchingTariffs = globalTariffsCatalog.filter(t => t.room_category_id === categoryId);
 
     if (matchingTariffs.length > 0) {
-        if (label) label.textContent = matchingTariffs[0].category_name;
+        if (label) HotelI18n.setText(label, matchingTariffs[0].category_name);
         matchingTariffs.forEach(t => {
             const opt = document.createElement('option');
             opt.value = t.id;
             opt.setAttribute('data-price', t.price);
-            opt.textContent = `${t.category_name} - ${t.name} (${t.duration_hours}h) - S/ ${Number.parseFloat(t.price).toFixed(2)}`;
+            HotelI18n.setText(opt, HotelI18n.message("{0} - {1} ({2}h) - S/ {3}", [t.category_name, t.name, t.duration_hours, Number.parseFloat(t.price).toFixed(2)]));
             select.appendChild(opt);
         });
         updateDrawerTariffPrice();
     } else {
-        if (label) label.textContent = 'General';
-        select.innerHTML = '<option value="1" data-price="35.00">Tarifa General (S/ 35.00)</option>';
+        if (label) HotelI18n.setText(label, HotelI18n.message('General'));
+        select.innerHTML = "<option value=\"1\" data-price=\"35.00\" data-i18n>Tarifa General (S/ 35.00)</option>";
         updateDrawerTariffPrice();
     }
 }
@@ -111,16 +135,16 @@ function toggleGuestDocType(mode) {
     });
 
     if (mode === 'RUC') {
-        if (lblDoc) lblDoc.textContent = 'RUC de la Empresa (11 dígitos):';
-        if (lblName) lblName.textContent = 'Razón Social:';
+        if (lblDoc) HotelI18n.setText(lblDoc, HotelI18n.message('RUC de la Empresa (11 dígitos):'));
+        if (lblName) HotelI18n.setText(lblName, HotelI18n.message('Razón Social:'));
         if (inputDoc) {
             inputDoc.placeholder = 'Ingrese RUC (11 dígitos)';
             inputDoc.maxLength = 11;
         }
         if (companyField) companyField.style.display = 'block';
     } else {
-        if (lblDoc) lblDoc.textContent = 'DNI del Huésped (8 dígitos):';
-        if (lblName) lblName.textContent = 'Nombre Completo:';
+        if (lblDoc) HotelI18n.setText(lblDoc, HotelI18n.message('DNI del Huésped (8 dígitos):'));
+        if (lblName) HotelI18n.setText(lblName, HotelI18n.message('Nombre Completo:'));
         if (inputDoc) {
             inputDoc.placeholder = 'Ingrese DNI (8 dígitos)';
             inputDoc.maxLength = 8;
@@ -205,11 +229,11 @@ function toggleDrawerOperationMode(mode) {
     const futureInput = document.getElementById('drawer-future-checkin-at');
 
     if (mode === 'reservation') {
-        if (formTitle) formTitle.textContent = '📅 Agendar Reserva Futura';
+        if (formTitle) HotelI18n.setText(formTitle, HotelI18n.message('📅 Agendar Reserva Futura'));
         if (futureArrivalBox) futureArrivalBox.style.display = 'block';
         if (previewBox) previewBox.style.display = 'block';
         if (btnSubmit) {
-            btnSubmit.textContent = '📅 Confirmar y Agendar Reserva Futura';
+            HotelI18n.setText(btnSubmit, HotelI18n.message('📅 Confirmar y Agendar Reserva Futura'));
             btnSubmit.className = 'ns-drawer__btn ns-drawer__btn--warning';
             btnSubmit.style.marginTop = '1rem';
         }
@@ -228,11 +252,11 @@ function toggleDrawerOperationMode(mode) {
         }
         recalculateFutureReservationDates();
     } else {
-        if (formTitle) formTitle.textContent = '🏨 Registro de Check-In Express';
+        if (formTitle) HotelI18n.setText(formTitle, HotelI18n.message('🏨 Registro de Check-In Express'));
         if (futureArrivalBox) futureArrivalBox.style.display = 'none';
         if (previewBox) previewBox.style.display = 'none';
         if (btnSubmit) {
-            btnSubmit.textContent = '✅ Confirmar Check-In y Registrar';
+            HotelI18n.setText(btnSubmit, HotelI18n.message('✅ Confirmar Check-In y Registrar'));
             btnSubmit.className = 'ns-drawer__btn ns-drawer__btn--success';
             btnSubmit.style.marginTop = '1rem';
         }
@@ -251,7 +275,7 @@ function recalculateFutureReservationDates() {
 
     const arrivalDate = new Date(futureInput.value);
     if (Number.isNaN(arrivalDate.getTime())) {
-        previewText.textContent = 'Fecha inválida';
+        HotelI18n.setText(previewText, HotelI18n.message('Fecha inválida'));
         return;
     }
 
@@ -264,7 +288,7 @@ function recalculateFutureReservationDates() {
     const h = String(checkoutDate.getHours()).padStart(2, '0');
     const min = String(checkoutDate.getMinutes()).padStart(2, '0');
 
-    previewText.textContent = `${d}/${m}/${y} ${h}:${min} (${durationHours} horas)`;
+    HotelI18n.setText(previewText, HotelI18n.message("{0}/{1}/{2} {3}:{4} ({5} horas)", [d, m, y, h, min, durationHours]));
 }
 
 function openRoomDrawer(roomId) {
@@ -281,10 +305,10 @@ function openRoomDrawer(roomId) {
     currentRoomCategoryId = categoryId;
 
     const elRoomNum = document.getElementById('drawer-room-number');
-    if (elRoomNum) elRoomNum.textContent = `Habitación ${roomNumber}`;
+    if (elRoomNum) HotelI18n.setText(elRoomNum, HotelI18n.message("Habitación {0}", [roomNumber]));
 
     const elRoomCat = document.getElementById('drawer-room-category');
-    if (elRoomCat) elRoomCat.textContent = `Categoría ${categoryName}`;
+    if (elRoomCat) HotelI18n.setText(elRoomCat, HotelI18n.message("Categoría {0}", [categoryName]));
 
     const elCheckinRoomId = document.getElementById('drawer-checkin-room-id');
     if (elCheckinRoomId) elCheckinRoomId.value = roomId;
@@ -315,7 +339,7 @@ function openRoomDrawer(roomId) {
 
     if (status === 'free') {
         if (badge) {
-            badge.textContent = 'LIBRE';
+            HotelI18n.setText(badge, HotelI18n.message('LIBRE'));
             badge.classList.add('ns-drawer__badge--free');
         }
 
@@ -344,16 +368,16 @@ function openRoomDrawer(roomId) {
                 const checkinTime = upcomingRes.check_in_date ? upcomingRes.check_in_date.replace('T', ' ') : '---';
 
                 const gNameEl = document.getElementById('drawer-res-guest-name');
-                if (gNameEl) gNameEl.textContent = guestName;
+                if (gNameEl) HotelI18n.setText(gNameEl, guestName);
 
                 const gDocEl = document.getElementById('drawer-res-guest-doc');
-                if (gDocEl) gDocEl.textContent = guestDoc;
+                if (gDocEl) HotelI18n.setText(gDocEl, guestDoc);
 
                 const gInEl = document.getElementById('drawer-res-checkin-time');
-                if (gInEl) gInEl.textContent = checkinTime;
+                if (gInEl) HotelI18n.setText(gInEl, checkinTime);
 
                 const advAmount = document.getElementById('drawer-res-advance-amount');
-                if (advAmount) advAmount.textContent = Number.parseFloat(upcomingRes.advance_payment) > 0 ? `S/ ${Number.parseFloat(upcomingRes.advance_payment).toFixed(2)}` : 'S/ 0.00 (Sin adelanto)';
+                if (advAmount) HotelI18n.setText(advAmount, Number.parseFloat(upcomingRes.advance_payment) > 0 ? HotelI18n.message("S/ {0}", [Number.parseFloat(upcomingRes.advance_payment).toFixed(2)]) : HotelI18n.message('S/ 0.00 (Sin adelanto)'));
             } else {
                 resBox.style.display = 'none';
             }
@@ -363,10 +387,10 @@ function openRoomDrawer(roomId) {
     } else if (status === 'occupied') {
         if (badge) {
             if (isOverdue) {
-                badge.textContent = '⚠️ TIEMPO CUMPLIDO';
+                HotelI18n.setText(badge, HotelI18n.message('⚠️ TIEMPO CUMPLIDO'));
                 badge.classList.add('ns-drawer__badge--overdue');
             } else {
-                badge.textContent = 'OCUPADA';
+                HotelI18n.setText(badge, HotelI18n.message('OCUPADA'));
                 badge.classList.add('ns-drawer__badge--occupied');
             }
         }
@@ -382,16 +406,16 @@ function openRoomDrawer(roomId) {
         const secondsRemaining = Number.parseInt(card.getAttribute('data-seconds-remaining') || '0', 10);
 
         const elGuestName = document.getElementById('drawer-guest-name');
-        if (elGuestName) elGuestName.textContent = guestName;
+        if (elGuestName) HotelI18n.setText(elGuestName, guestName);
 
         const elGuestDoc = document.getElementById('drawer-guest-doc');
-        if (elGuestDoc) elGuestDoc.textContent = guestDoc;
+        if (elGuestDoc) HotelI18n.setText(elGuestDoc, guestDoc);
 
         const elCheckinTime = document.getElementById('drawer-checkin-time');
-        if (elCheckinTime) elCheckinTime.textContent = checkinAt;
+        if (elCheckinTime) HotelI18n.setText(elCheckinTime, checkinAt);
 
         const elCheckoutTime = document.getElementById('drawer-checkout-time');
-        if (elCheckoutTime) elCheckoutTime.textContent = checkoutAt;
+        if (elCheckoutTime) HotelI18n.setText(elCheckoutTime, checkoutAt);
 
       
         initDrawerTimer(secondsRemaining);
@@ -399,7 +423,7 @@ function openRoomDrawer(roomId) {
 
     } else if (status === 'reserved') {
         if (badge) {
-            badge.textContent = 'RESERVADA';
+            HotelI18n.setText(badge, HotelI18n.message('RESERVADA'));
             badge.classList.add('ns-drawer__badge--free');
             badge.style.background = '#8b5cf6';
         }
@@ -408,14 +432,14 @@ function openRoomDrawer(roomId) {
         renderRoomCalendarList();
     } else if (status === 'cleaning') {
         if (badge) {
-            badge.textContent = 'LIMPIEZA';
+            HotelI18n.setText(badge, HotelI18n.message('LIMPIEZA'));
             badge.classList.add('ns-drawer__badge--cleaning');
         }
         if (freeSec) freeSec.style.display = 'block';
         if (occSec) occSec.style.display = 'none';
     } else if (status === 'maintenance') {
         if (badge) {
-            badge.textContent = 'AVERÍA';
+            HotelI18n.setText(badge, HotelI18n.message('AVERÍA'));
             badge.classList.add('ns-drawer__badge--category');
             badge.style.background = '#ef4444';
         }
@@ -423,7 +447,7 @@ function openRoomDrawer(roomId) {
         if (occSec) occSec.style.display = 'none';
     } else {
         if (badge) {
-            badge.textContent = status.toUpperCase();
+            HotelI18n.setText(badge, status.toUpperCase());
             badge.classList.add('ns-drawer__badge--category');
         }
         if (freeSec) freeSec.style.display = 'block';
@@ -481,7 +505,7 @@ function renderRoomCalendarList() {
     if (!calendarEl || !listContainer) return;
 
     if (!currentDrawerRoomId) {
-        listContainer.innerHTML = '<p style="color: #94a3b8; text-align: center;">Seleccione una habitación.</p>';
+        listContainer.innerHTML = "<p style=\"color: #94a3b8; text-align: center;\"><span data-i18n>Seleccione una habitación.</span></p>";
         return;
     }
 
@@ -529,17 +553,17 @@ function renderRoomCalendarList() {
     if (typeof FullCalendar !== 'undefined') {
         roomFullCalendarInstance = new FullCalendar.Calendar(calendarEl, {
             initialView: 'timeGridWeek',
-            locale: 'es',
+            locale: roomCalendarLocale(),
             headerToolbar: {
                 left: 'prev,next today',
                 center: 'title',
                 right: 'dayGridMonth,timeGridWeek,timeGridDay'
             },
             buttonText: {
-                today: 'Hoy',
-                month: 'Mes',
-                week: 'Semana',
-                day: 'Día'
+                today: HotelI18n.translate('Hoy'),
+                month: HotelI18n.translate('Mes'),
+                week: HotelI18n.translate('Semana'),
+                day: HotelI18n.translate('Día')
             },
             slotMinTime: '00:00:00',
             slotMaxTime: '24:00:00',
@@ -573,7 +597,7 @@ function renderRoomCalendarList() {
             eventClick: function(info) {
                 const props = info.event.extendedProps;
                 if (dayTitleEl) {
-                    dayTitleEl.innerHTML = `📌 Detalle: <span style="color: #38bdf8;">${info.event.title}</span>`;
+                    dayTitleEl.innerHTML = `<span data-i18n>📌 Detalle: </span><span style="color: #38bdf8;">${info.event.title}</span>`;
                 }
             },
             events: events,
@@ -595,8 +619,8 @@ function renderRoomCalendarList() {
         listContainer.innerHTML = `
             <div style="text-align: center; padding: 1.25rem 1rem; background: rgba(255,255,255,0.02); border-radius: 8px; border: 1px dashed rgba(255,255,255,0.1);">
                 <div style="font-size: 1.8rem; margin-bottom: 4px;">🟢</div>
-                <h4 style="color: #34d399; margin: 0 0 4px 0; font-size: 0.92rem;">Sin Reservas en Agenda</h4>
-                <p style="color: #94a3b8; font-size: 0.82rem; margin: 0;">Esta habitación tiene disponibilidad horaria total. Haz clic o arrastra en cualquier franja para agendar.</p>
+                <h4 style="color: #34d399; margin: 0 0 4px 0; font-size: 0.92rem;"><span data-i18n>Sin Reservas en Agenda</span></h4>
+                <p style="color: #94a3b8; font-size: 0.82rem; margin: 0;"><span data-i18n>Esta habitación tiene disponibilidad horaria total. Haz clic o arrastra en cualquier franja para agendar.</span></p>
             </div>
         `;
         return;
@@ -618,10 +642,10 @@ function renderRoomCalendarList() {
                     </span>
                 </div>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 0.82rem; color: #94a3b8;">
-                    <div>📅 <strong>Llegada:</strong> ${inDate}</div>
-                    <div>⌛ <strong>Salida:</strong> ${outDate}</div>
-                    <div>🪪 <strong>Doc:</strong> ${r.guest_doc || (r.guest_document_type ? `${r.guest_document_type}: ${r.guest_document_number}` : '---')}</div>
-                    <div>💳 <strong>Adelanto:</strong> <span style="color: #34d399; font-weight: 600;">S/ ${advance.toFixed(2)}</span></div>
+                    <div>📅 <strong><span data-i18n>Llegada:</span></strong> ${inDate}</div>
+                    <div>⌛ <strong><span data-i18n>Salida:</span></strong> ${outDate}</div>
+                    <div>🪪 <strong><span data-i18n>Doc:</span></strong> ${r.guest_doc || (r.guest_document_type ? `${r.guest_document_type}: ${r.guest_document_number}` : '---')}</div>
+                    <div>💳 <strong><span data-i18n>Adelanto:</span></strong> <span style="color: #34d399; font-weight: 600;"><span data-i18n>S/ </span>${advance.toFixed(2)}</span></div>
                 </div>
             </div>
         `;
@@ -642,13 +666,13 @@ function initDrawerTimer(initialSeconds) {
             const hrs = String(Math.floor(abs / 3600)).padStart(2, '0');
             const mins = String(Math.floor((abs % 3600) / 60)).padStart(2, '0');
             const secs = String(abs % 60).padStart(2, '0');
-            timerDisplay.textContent = `⚠️ EXCEDIDO: +${hrs}h ${mins}m ${secs}s`;
+            HotelI18n.setText(timerDisplay, HotelI18n.message("⚠️ EXCEDIDO: +{0}h {1}m {2}s", [hrs, mins, secs]));
             timerDisplay.style.color = '#ef4444';
         } else {
             const hrs = String(Math.floor(seconds / 3600)).padStart(2, '0');
             const mins = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0');
             const secs = String(seconds % 60).padStart(2, '0');
-            timerDisplay.textContent = `${hrs}h ${mins}m ${secs}s`;
+            HotelI18n.setText(timerDisplay, HotelI18n.message("{0}h {1}m {2}s", [hrs, mins, secs]));
             timerDisplay.style.color = seconds <= 1800 ? '#f59e0b' : '#38bdf8';
         }
         seconds--;
@@ -743,7 +767,7 @@ async function loadDrawerFolioData(roomId) {
     const paymentFields = document.getElementById('checkout-payment-fields');
     const btnSubmit = document.getElementById('btn-checkout-submit');
 
-    tbody.innerHTML = '<tr><td colspan="3" class="text-muted">Cargando desglose...</td></tr>';
+    tbody.innerHTML = "<tr><td colspan=\"3\" class=\"text-muted\"><span data-i18n>Cargando desglose...</span></td></tr>";
 
     try {
         const res = await apiFetch(`/api/rooms`);
@@ -751,23 +775,23 @@ async function loadDrawerFolioData(roomId) {
             const room = res.data.data.find(r => r.id === roomId);
             if (room && room.current_stay) {
                 const stay = room.current_stay;
-                document.getElementById('drawer-folio-id').textContent = stay.id || '1';
+                HotelI18n.setText(document.getElementById('drawer-folio-id'), stay.id || HotelI18n.message('1'));
 
                 const totalCharges = Number.parseFloat(stay.total_charges || 0);
                 const totalPayments = Number.parseFloat(stay.total_payments || 0);
                 const pendingBalance = Number.parseFloat(stay.pending_balance || 0);
 
-                if (totalChargesEl) totalChargesEl.textContent = `S/ ${totalCharges.toFixed(2)}`;
-                if (totalPaymentsEl) totalPaymentsEl.textContent = `S/ ${totalPayments.toFixed(2)}`;
-                if (pendingBalanceEl) pendingBalanceEl.textContent = `S/ ${pendingBalance.toFixed(2)}`;
-                if (checkoutAmountEl) checkoutAmountEl.textContent = `S/ ${pendingBalance.toFixed(2)}`;
+                if (totalChargesEl) HotelI18n.setText(totalChargesEl, HotelI18n.message("S/ {0}", [totalCharges.toFixed(2)]));
+                if (totalPaymentsEl) HotelI18n.setText(totalPaymentsEl, HotelI18n.message("S/ {0}", [totalPayments.toFixed(2)]));
+                if (pendingBalanceEl) HotelI18n.setText(pendingBalanceEl, HotelI18n.message("S/ {0}", [pendingBalance.toFixed(2)]));
+                if (checkoutAmountEl) HotelI18n.setText(checkoutAmountEl, HotelI18n.message("S/ {0}", [pendingBalance.toFixed(2)]));
 
                 if (pendingBalance <= 0) {
                     if (paidBox) paidBox.style.display = 'block';
                     if (pendingBox) pendingBox.style.display = 'none';
                     if (paymentFields) paymentFields.style.display = 'none';
                     if (btnSubmit) {
-                        btnSubmit.textContent = '⚡ Confirmar Checkout (Pagado S/ 0.00)';
+                        HotelI18n.setText(btnSubmit, HotelI18n.message('⚡ Confirmar Checkout (Pagado S/ 0.00)'));
                         btnSubmit.className = 'ns-drawer__btn ns-drawer__btn--success';
                         btnSubmit.style.marginTop = '1rem';
                     }
@@ -776,7 +800,7 @@ async function loadDrawerFolioData(roomId) {
                     if (pendingBox) pendingBox.style.display = 'block';
                     if (paymentFields) paymentFields.style.display = 'block';
                     if (btnSubmit) {
-                        btnSubmit.textContent = `💵 Cobrar S/ ${pendingBalance.toFixed(2)} y Finalizar Checkout`;
+                        HotelI18n.setText(btnSubmit, HotelI18n.message("💵 Cobrar S/ {0} y Finalizar Checkout", [pendingBalance.toFixed(2)]));
                         btnSubmit.className = 'ns-drawer__btn ns-drawer__btn--danger';
                         btnSubmit.style.marginTop = '1rem';
                     }
@@ -789,16 +813,16 @@ async function loadDrawerFolioData(roomId) {
                             <tr>
                                 <td>${c.description}</td>
                                 <td>${c.quantity}</td>
-                                <td>S/ ${Number.parseFloat(c.total_amount).toFixed(2)}</td>
+                                <td><span data-i18n>S/ </span>${Number.parseFloat(c.total_amount).toFixed(2)}</td>
                             </tr>
                         `;
                     });
                 } else {
                     rowsHtml = `
                         <tr>
-                            <td>Hospedaje (${room.category_name || 'Habitación'})</td>
+                            <td><span data-i18n>Hospedaje (</span>${room.category_name || 'Habitación'})</td>
                             <td>1</td>
-                            <td>S/ ${Number.parseFloat(stay.applied_price || 0).toFixed(2)}</td>
+                            <td><span data-i18n>S/ </span>${Number.parseFloat(stay.applied_price || 0).toFixed(2)}</td>
                         </tr>
                     `;
                 }
@@ -807,9 +831,9 @@ async function loadDrawerFolioData(roomId) {
                     stay.payments.forEach(p => {
                         rowsHtml += `
                             <tr class="text-success">
-                                <td>💳 Abono (${p.payment_method.toUpperCase()})</td>
+                                <td><span data-i18n>💳 Abono (</span><span data-i18n>${p.payment_method.toUpperCase()}</span>)</td>
                                 <td>1</td>
-                                <td>- S/ ${Number.parseFloat(p.amount).toFixed(2)}</td>
+                                <td><span data-i18n>- S/ </span>${Number.parseFloat(p.amount).toFixed(2)}</td>
                             </tr>
                         `;
                     });
@@ -819,7 +843,7 @@ async function loadDrawerFolioData(roomId) {
             }
         }
     } catch (e) {
-        tbody.innerHTML = '<tr><td colspan="3" class="text-muted">Error al cargar balance.</td></tr>';
+        tbody.innerHTML = "<tr><td colspan=\"3\" class=\"text-muted\"><span data-i18n>Error al cargar balance.</span></td></tr>";
     }
 }
 
@@ -827,7 +851,7 @@ function populateTransferTargetRooms(currentRoomId) {
     const select = document.getElementById('drawer-transfer-target-room');
     if (!select) return;
 
-    select.innerHTML = '<option value="">Seleccione habitación libre...</option>';
+    select.innerHTML = "<option value=\"\" data-i18n>Seleccione habitación libre...</option>";
     const freeCards = document.querySelectorAll('#rack-rooms-grid .room-card-free');
 
     freeCards.forEach(card => {
@@ -836,7 +860,7 @@ function populateTransferTargetRooms(currentRoomId) {
         if (id !== String(currentRoomId)) {
             const opt = document.createElement('option');
             opt.value = id;
-            opt.textContent = `Habitación ${num} (Libre)`;
+            HotelI18n.setText(opt, HotelI18n.message("Habitación {0} (Libre)", [num]));
             select.appendChild(opt);
         }
     });
@@ -857,7 +881,7 @@ function updateDrawerTariffPrice() {
 async function lookupDrawerGuestDocument() {
     const docNumber = document.getElementById('drawer-checkin-doc-number').value.trim();
     if (!docNumber) {
-        showToast('Ingrese número de DNI o RUC', 'warning');
+        showToast(HotelI18n.message('Ingrese número de DNI o RUC'), 'warning');
         return;
     }
 
@@ -867,12 +891,12 @@ async function lookupDrawerGuestDocument() {
             const g = res.data.data.guest;
             const fullName = `${g.first_name || ''} ${g.last_name || ''}`.trim() || g.company_name || '';
             document.getElementById('drawer-checkin-guest-name').value = fullName;
-            showToast(`Huésped validado: ${fullName}`);
+            showToast(HotelI18n.message("Huésped validado: {0}", [fullName]));
         } else {
-            showToast('Documento no registrado previamente. Ingrese el nombre para registrarlo.', 'warning');
+            showToast(HotelI18n.message('Documento no registrado previamente. Ingrese el nombre para registrarlo.'), 'warning');
         }
     } catch (e) {
-        showToast('Error de búsqueda en padrón', 'warning');
+        showToast(HotelI18n.message('Error de búsqueda en padrón'), 'warning');
     }
 }
 
@@ -898,7 +922,7 @@ async function handleDrawerActionSubmit(e) {
     const customOut = customOutEl && customOutEl.value ? customOutEl.value.replace('T', ' ') + ':00' : null;
 
     if (!tariffId) {
-        showToast('Seleccione una tarifa válida para esta habitación', 'warning');
+        showToast(HotelI18n.message('Seleccione una tarifa válida para esta habitación'), 'warning');
         return;
     }
 
@@ -932,7 +956,7 @@ async function handleDrawerActionSubmit(e) {
         const futureCheckinVal = futureInput && futureInput.value ? futureInput.value.replace('T', ' ') + ':00' : '';
 
         if (!futureCheckinVal) {
-            showToast('Seleccione la fecha y hora de llegada prevista para la reserva', 'warning');
+            showToast(HotelI18n.message('Seleccione la fecha y hora de llegada prevista para la reserva'), 'warning');
             return;
         }
 
@@ -959,14 +983,14 @@ async function handleDrawerActionSubmit(e) {
             });
 
             if (res.ok) {
-                showToast('✅ Reserva agendada exitosamente');
+                showToast(HotelI18n.message('✅ Reserva agendada exitosamente'));
                 closeRoomDrawer();
                 setTimeout(() => location.reload(), 600);
             } else {
-                showToast(res.data?.message || 'Error al agendar la reserva', 'error');
+                showToast((res.data?.message ? HotelI18n.message(res.data?.message) : HotelI18n.message('Error al agendar la reserva')), 'error');
             }
         } catch (err) {
-            showToast('Error inesperado al agendar la reserva', 'error');
+            showToast(HotelI18n.message('Error inesperado al agendar la reserva'), 'error');
         }
         return;
     }
@@ -998,14 +1022,14 @@ async function handleDrawerActionSubmit(e) {
         });
 
         if (res.ok) {
-            showToast('✅ Check-In registrado exitosamente');
+            showToast(HotelI18n.message('✅ Check-In registrado exitosamente'));
             closeRoomDrawer();
             setTimeout(() => location.reload(), 600);
         } else {
-            showToast(res.data.message || 'Error al procesar Check-In', 'error');
+            showToast((res.data.message ? HotelI18n.message(res.data.message) : HotelI18n.message('Error al procesar Check-In')), 'error');
         }
     } catch (err) {
-        showToast('Error inesperado al procesar Check-In', 'error');
+        showToast(HotelI18n.message('Error inesperado al procesar Check-In'), 'error');
     }
 }
 
@@ -1040,7 +1064,7 @@ async function handleDrawerCheckout(e) {
         });
 
         if (res.ok) {
-            showToast('✅ Checkout completado, saldo liquidado y habitación enviada a limpieza');
+            showToast(HotelI18n.message('✅ Checkout completado, saldo liquidado y habitación enviada a limpieza'));
             closeRoomDrawer();
 
             const invoiceData = res.data.data?.invoice;
@@ -1052,9 +1076,9 @@ async function handleDrawerCheckout(e) {
 
                 const actionsEl = document.getElementById('checkout-receipt-actions');
                 if (actionsEl) {
-                    let actHtml = `<a href="${escapeHtml(voucherUrl)}" target="_blank" class="btn btn-outline-success btn-sm">🖨️ Abrir Voucher</a> `;
+                    let actHtml = `<a href="${escapeHtml(voucherUrl)}" target="_blank" class="btn btn-outline-success btn-sm"><span data-i18n>🖨️ Abrir Voucher</span></a> `;
                     if (invoiceData?.id) {
-                        actHtml += `<button type="button" class="btn btn-warning btn-sm" onclick="triggerEscPosPrint(${invoiceData.id})">⚡ Imprimir ESC/POS</button>`;
+                        actHtml += `<button type="button" class="btn btn-warning btn-sm" onclick="triggerEscPosPrint(${invoiceData.id})"><span data-i18n>⚡ Imprimir ESC/POS</span></button>`;
                     }
                     actionsEl.innerHTML = actHtml;
                 }
@@ -1064,10 +1088,10 @@ async function handleDrawerCheckout(e) {
                 setTimeout(() => location.reload(), 800);
             }
         } else {
-            showToast(res.data.message || 'Error en Checkout', 'error');
+            showToast((res.data.message ? HotelI18n.message(res.data.message) : HotelI18n.message('Error en Checkout')), 'error');
         }
     } catch (err) {
-        showToast('Error al procesar Checkout', 'error');
+        showToast(HotelI18n.message('Error al procesar Checkout'), 'error');
     }
 }
 
@@ -1083,14 +1107,14 @@ function triggerEscPosPrint(invoiceId) {
         setTimeout(() => w.close(), 1000);
     }
     if (typeof showToast === 'function') {
-        showToast('Enviando comando de impresión a impresora térmica y apertura de gaveta...', 'info');
+        showToast(HotelI18n.message('Enviando comando de impresión a impresora térmica y apertura de gaveta...'), 'info');
     }
 }
 
 async function handleDrawerTransfer() {
     const targetRoomId = document.getElementById('drawer-transfer-target-room').value;
     if (!targetRoomId || !currentDrawerRoomId) {
-        showToast('Seleccione habitación destino libre', 'warning');
+        showToast(HotelI18n.message('Seleccione habitación destino libre'), 'warning');
         return;
     }
 
@@ -1106,14 +1130,14 @@ async function handleDrawerTransfer() {
         });
 
         if (res.ok) {
-            showToast('✅ Habitación transferida exitosamente');
+            showToast(HotelI18n.message('✅ Habitación transferida exitosamente'));
             closeRoomDrawer();
             setTimeout(() => location.reload(), 600);
         } else {
-            showToast(res.data.message || 'Error al transferir', 'error');
+            showToast((res.data.message ? HotelI18n.message(res.data.message) : HotelI18n.message('Error al transferir')), 'error');
         }
     } catch (e) {
-        showToast('Error al transferir habitación', 'error');
+        showToast(HotelI18n.message('Error al transferir habitación'), 'error');
     }
 }
 
@@ -1133,14 +1157,14 @@ async function handleDrawerExtension() {
         });
 
         if (res.ok) {
-            showToast(`✅ Adicionadas ${hours} horas a la estancia`);
+            showToast(HotelI18n.message("✅ Adicionadas {0} horas a la estancia", [hours]));
             closeRoomDrawer();
             setTimeout(() => location.reload(), 600);
         } else {
-            showToast(res.data.message || 'Error al extender estancia', 'error');
+            showToast((res.data.message ? HotelI18n.message(res.data.message) : HotelI18n.message('Error al extender estancia')), 'error');
         }
     } catch (e) {
-        showToast('Error al extender estancia', 'error');
+        showToast(HotelI18n.message('Error al extender estancia'), 'error');
     }
 }
 
@@ -1158,12 +1182,12 @@ async function handleDrawerSetCleaning() {
         });
 
         if (res.ok) {
-            showToast('Habitación marcada para limpieza');
+            showToast(HotelI18n.message('Habitación marcada para limpieza'));
             closeRoomDrawer();
             setTimeout(() => location.reload(), 600);
         }
     } catch (e) {
-        showToast('Error al actualizar estado', 'error');
+        showToast(HotelI18n.message('Error al actualizar estado'), 'error');
     }
 }
 
@@ -1181,12 +1205,12 @@ async function handleDrawerReleaseCleaning() {
         });
 
         if (res.ok) {
-            showToast('✅ Habitación liberada y lista para recibir clientes');
+            showToast(HotelI18n.message('✅ Habitación liberada y lista para recibir clientes'));
             closeRoomDrawer();
             setTimeout(() => location.reload(), 600);
         }
     } catch (e) {
-        showToast('Habitación liberada');
+        showToast(HotelI18n.message('Habitación liberada'));
         closeRoomDrawer();
         setTimeout(() => location.reload(), 600);
     }
@@ -1195,7 +1219,7 @@ async function handleDrawerReleaseCleaning() {
 async function executeDrawerReservationCheckin() {
     if (!currentDrawerReservation) return;
 
-    if (confirm(`🏨 ¿Deseas ejecutar el Check-In inmediato de la reserva #${currentDrawerReservation.id} (${currentDrawerReservation.guest_name}) para esta habitación?`)) {
+    if (confirm(HotelI18n.render(HotelI18n.message("🏨 ¿Deseas ejecutar el Check-In inmediato de la reserva #{0} ({1}) para esta habitación?", [currentDrawerReservation.id, currentDrawerReservation.guest_name])))) {
         try {
             const result = await apiFetch('/api/reservations', {
                 method: 'POST',
@@ -1206,15 +1230,15 @@ async function executeDrawerReservationCheckin() {
             });
             if (result.ok && result.data.status === 'success') {
                 if (typeof showToast === 'function') {
-                    showToast(result.data.message || 'Check-in de reserva completado con éxito.', 'success');
+                    showToast((result.data.message ? HotelI18n.message(result.data.message) : HotelI18n.message('Check-in de reserva completado con éxito.')), 'success');
                 }
                 closeRoomDrawer();
                 setTimeout(() => window.location.reload(), 600);
             } else {
-                alert('Error al realizar Check-in: ' + (result.data.message || 'Error desconocido'));
+                alert(HotelI18n.render(HotelI18n.message('{0}{1}', [HotelI18n.message('Error al realizar Check-in: '), (result.data.message ? HotelI18n.message(result.data.message) : HotelI18n.message('Error desconocido'))])));
             }
         } catch (e) {
-            alert('Error de comunicación con el servidor.');
+            alert(HotelI18n.render(HotelI18n.message('Error de comunicación con el servidor.')));
         }
     }
 }

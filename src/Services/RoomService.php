@@ -266,7 +266,7 @@ final class RoomService
                 guest_id: $guest_id
             );
 
-            // Auto-create initial accommodation charge on Folio
+            // registra automáticamente el cargo inicial de alojamiento
             $this->folio_service->addCharge(
                 stay_id: $stay->id,
                 charge_type: 'accommodation',
@@ -412,14 +412,12 @@ final class RoomService
         }
 
         try {
-            // Update stay room pointer
             $this->stay_repository->updateRoomId($stay_id, $to_room_id);
 
-            // Update rooms statuses
             $this->room_repository->updateStatus($from_room_id, 'cleaning');
             $this->room_repository->updateStatus($to_room_id, 'occupied');
 
-            // Record transfer history
+            // conserva la trazabilidad del traslado
             $this->transfer_repository->create(
                 stay_id: $stay_id,
                 from_room_id: $from_room_id,
@@ -428,7 +426,7 @@ final class RoomService
                 created_by_user_id: $created_by_user_id
             );
 
-            // Auto-create checkout cleaning task for from_room
+            // programa la limpieza de la habitación desocupada
             $this->housekeeping_service->createTask(
                 room_id: $from_room_id,
                 task_type: 'checkout_cleaning',
@@ -516,7 +514,7 @@ final class RoomService
 
             $this->folio_service->closeFolio($stay_id);
 
-            // Auto-create checkout cleaning task
+            // programa la limpieza posterior al checkout
             $this->housekeeping_service->createTask(
                 room_id: $room_id,
                 task_type: 'checkout_cleaning',

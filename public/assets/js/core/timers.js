@@ -17,7 +17,7 @@ function initStayTimers() {
 
         let secondsRemaining = Number.parseInt(container.getAttribute('data-seconds'), 10);
         if (Number.isNaN(secondsRemaining)) {
-            display.textContent = '---';
+            HotelI18n.setText(display, HotelI18n.message('---'));
             return;
         }
 
@@ -25,15 +25,15 @@ function initStayTimers() {
             const time = formatTimeComponents(secondsRemaining);
 
             if (time.isNegative) {
-                display.textContent = `⚠️ Excedido: ${time.text}`;
+                HotelI18n.setText(display, HotelI18n.message("⚠️ Excedido: {0}", [time.text]));
                 display.style.color = '#ef4444';
                 display.style.fontWeight = '700';
             } else if (secondsRemaining <= 1800) { // <= 30 mins
-                display.textContent = `⏳ ${time.text}`;
+                HotelI18n.setText(display, HotelI18n.message("⏳ {0}", [time.text]));
                 display.style.color = '#f59e0b';
                 display.style.fontWeight = '700';
             } else {
-                display.textContent = `⏱️ ${time.text}`;
+                HotelI18n.setText(display, HotelI18n.message("⏱️ {0}", [time.text]));
                 display.style.color = '#38bdf8';
                 display.style.fontWeight = '600';
             }

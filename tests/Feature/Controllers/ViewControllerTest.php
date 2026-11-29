@@ -7,10 +7,8 @@ namespace Tests\Feature\Controllers;
 use App\Controllers\ViewController;
 use App\Repositories\GuestRepository;
 use App\Services\CashboxService;
-use App\Services\ExpenseService;
 use App\Services\GuestService;
 use App\Services\HousekeepingService;
-use App\Services\InvoiceService;
 use App\Services\ReportService;
 use App\Services\ReservationService;
 use App\Services\RoomService;
@@ -40,10 +38,8 @@ final class ViewControllerTest extends MySqlTestCase
         $room_service = new RoomService($this->pdo);
         $cashbox_service = new CashboxService($this->pdo);
         $store_service = new StoreService($this->pdo);
-        $expense_service = new ExpenseService($this->pdo);
         $housekeeping_service = new HousekeepingService($this->pdo);
         $user_service = new UserService($this->pdo);
-        $invoice_service = new InvoiceService($this->pdo);
         $report_service = new ReportService($this->pdo);
         $guest_service = new GuestService(new GuestRepository($this->pdo));
         $reservation_service = new ReservationService($this->pdo);
@@ -52,10 +48,8 @@ final class ViewControllerTest extends MySqlTestCase
             $room_service,
             $cashbox_service,
             $store_service,
-            $expense_service,
             $housekeeping_service,
             $user_service,
-            $invoice_service,
             $report_service,
             $guest_service,
             $reservation_service
@@ -248,23 +242,6 @@ final class ViewControllerTest extends MySqlTestCase
         $this->assertStringContainsString('history-filter-to', $output);
     }
 
-    public function testExpensesRendersHtmlWithComponents(): void
-    {
-        ob_start();
-        $this->controller->expenses();
-        $output = (string) ob_get_clean();
-
-        $this->assertStringContainsString('Egresos de Caja Chica y Otros Ingresos', $output);
-        $this->assertStringContainsString('metric-total-expenses', $output);
-        $this->assertStringContainsString('metric-total-other-incomes', $output);
-        $this->assertStringContainsString('metric-net-balance', $output);
-        $this->assertStringContainsString('modal-create-expense', $output);
-        $this->assertStringContainsString('modal-create-income', $output);
-        $this->assertStringContainsString('table-expenses', $output);
-        $this->assertStringContainsString('table-incomes', $output);
-        $this->assertStringContainsString('expenses.js', $output);
-    }
-
     public function testHousekeepingRendersHtmlWithComponents(): void
     {
         ob_start();
@@ -295,19 +272,4 @@ final class ViewControllerTest extends MySqlTestCase
         $this->assertStringContainsString('users.js', $output);
     }
 
-    public function testInvoicesRendersHtmlWithComponents(): void
-    {
-        ob_start();
-        $this->controller->invoices();
-        $output = (string) ob_get_clean();
-
-        $this->assertStringContainsString('Facturación Electrónica SUNAT y Comprobantes', $output);
-        $this->assertStringContainsString('metric-invoices-total-amount', $output);
-        $this->assertStringContainsString('metric-boletas-count', $output);
-        $this->assertStringContainsString('metric-facturas-count', $output);
-        $this->assertStringContainsString('modal-invoice-detail', $output);
-        $this->assertStringContainsString('modal-issue-invoice', $output);
-        $this->assertStringContainsString('table-invoices', $output);
-        $this->assertStringContainsString('invoices.js', $output);
-    }
 }

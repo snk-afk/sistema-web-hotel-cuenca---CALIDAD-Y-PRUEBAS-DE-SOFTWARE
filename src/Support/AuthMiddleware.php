@@ -49,12 +49,9 @@ final class AuthMiddleware
         'GET /api/cashbox/export/csv' => 'cashbox.manage',
         'GET /api/cashbox/export/pdf' => 'cashbox.manage',
         'GET /api/products' => 'store.sell',
-        'GET /api/expenses' => 'expenses.manage',
-        'GET /api/other-incomes' => 'incomes.manage',
         'GET /api/housekeeping/tasks' => 'housekeeping.manage',
-        'GET /api/invoices' => 'invoices.issue',
+
         'GET /api/invoices/{id}/escpos' => 'invoices.issue',
-        'GET /comprobantes/download' => 'invoices.issue',
         'GET /api/users' => 'users.manage',
         'GET /api/audit-logs' => 'users.manage',
         'GET /api/reports/occupancy' => 'reports.view',
@@ -74,10 +71,7 @@ final class AuthMiddleware
         'POST /api/products' => 'store.manage',
         'POST /api/store/sales' => 'store.sell',
         'POST /api/store/charge-to-room' => 'store.sell',
-        'POST /api/expenses' => 'expenses.manage',
-        'POST /api/other-incomes' => 'incomes.manage',
         'POST /api/housekeeping/tasks' => 'housekeeping.manage',
-        'POST /api/invoices/issue' => 'invoices.issue',
         'POST /api/users' => 'users.manage',
     ];
 

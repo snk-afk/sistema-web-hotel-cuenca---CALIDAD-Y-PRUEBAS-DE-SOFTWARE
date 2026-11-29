@@ -194,8 +194,7 @@ final class CashboxController
 
         $shifts = $this->cashbox_service->listShifts($status, $user_id, $from, $to);
 
-        // Lightweight list: exclude the movements array from each shift
-        // to keep the response small (movements are fetched via the detail endpoint).
+        // omite movimientos; el detalle los obtiene desde su propio endpoint
         $data = array_map(static fn(CashboxShift $s): array => [
             'id' => $s->id,
             'user_id' => $s->user_id,

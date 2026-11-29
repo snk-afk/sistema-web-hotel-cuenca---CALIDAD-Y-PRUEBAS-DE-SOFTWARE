@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Database;
 
 use App\Support\Config;
-
 use PDO;
-use RuntimeException;
 
 final class Database
 {

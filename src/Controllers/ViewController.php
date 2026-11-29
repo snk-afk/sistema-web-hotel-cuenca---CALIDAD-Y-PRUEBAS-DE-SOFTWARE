@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Services\CashboxService;
-use App\Services\ExpenseService;
 use App\Services\GuestService;
 use App\Services\HousekeepingService;
-use App\Services\InvoiceService;
 use App\Services\ReportService;
 use App\Services\ReservationService;
 use App\Services\RoomService;
@@ -24,20 +22,16 @@ final class ViewController
     private ?ReservationService $reservation_service;
     private CashboxService $cashbox_service;
     private StoreService $store_service;
-    private ExpenseService $expense_service;
     private HousekeepingService $housekeeping_service;
     private UserService $user_service;
-    private InvoiceService $invoice_service;
     private ReportService $report_service;
 
     public function __construct(
         ?RoomService $room_service = null,
         ?CashboxService $cashbox_service = null,
         ?StoreService $store_service = null,
-        ?ExpenseService $expense_service = null,
         ?HousekeepingService $housekeeping_service = null,
         ?UserService $user_service = null,
-        ?InvoiceService $invoice_service = null,
         ?ReportService $report_service = null,
         ?GuestService $guest_service = null,
         ?ReservationService $reservation_service = null
@@ -45,10 +39,8 @@ final class ViewController
         $this->room_service = $room_service ?? new RoomService();
         $this->cashbox_service = $cashbox_service ?? new CashboxService();
         $this->store_service = $store_service ?? new StoreService();
-        $this->expense_service = $expense_service ?? new ExpenseService();
         $this->housekeeping_service = $housekeeping_service ?? new HousekeepingService();
         $this->user_service = $user_service ?? new UserService();
-        $this->invoice_service = $invoice_service ?? new InvoiceService();
         $this->report_service = $report_service ?? new ReportService();
         $this->guest_service = $guest_service;
         $this->reservation_service = $reservation_service;
@@ -178,19 +170,6 @@ final class ViewController
         ]);
     }
 
-    public function expenses(): void
-    {
-        $expenses = $this->expense_service->listExpenses();
-        $other_incomes = $this->expense_service->listOtherIncomes();
-
-        View::render('pages/expenses', [
-            'page_title' => 'Egresos y Otros Ingresos',
-            'active_menu' => 'expenses',
-            'expenses' => $expenses,
-            'other_incomes' => $other_incomes,
-        ]);
-    }
-
     public function housekeeping(): void
     {
         $tasks = $this->housekeeping_service->listActiveTasks();
@@ -210,17 +189,6 @@ final class ViewController
             'page_title' => 'Usuarios, Roles y Bitácora de Auditoría',
             'active_menu' => 'users',
             'users' => $users,
-        ]);
-    }
-
-    public function invoices(): void
-    {
-        $invoices = $this->invoice_service->listInvoices();
-
-        View::render('pages/invoices', [
-            'page_title' => 'Comprobantes y Facturación SUNAT',
-            'active_menu' => 'invoices',
-            'invoices' => $invoices,
         ]);
     }
 

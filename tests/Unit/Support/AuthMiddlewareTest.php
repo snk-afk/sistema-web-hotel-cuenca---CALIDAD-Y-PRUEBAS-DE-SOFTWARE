@@ -153,7 +153,7 @@ final class AuthMiddlewareTest extends TestCase
 
         $this->expectException(AuthException::class);
         try {
-            $middleware->check('POST', '/api/invoices/issue');
+            $middleware->check('POST', '/api/products');
         } catch (AuthException $e) {
             $this->assertEquals(403, $e->http_status);
             throw $e;
@@ -191,7 +191,7 @@ final class AuthMiddlewareTest extends TestCase
         $middleware = new AuthMiddleware($this->user_repo);
 
         // Admin should pass all permission checks
-        $this->assertEquals($user->id, $middleware->check('POST', '/api/invoices/issue'));
+        $this->assertEquals($user->id, $middleware->check('POST', '/api/products'));
     }
 
     public function testAccountantWithRefundPermissionCanApproveRefund(): void

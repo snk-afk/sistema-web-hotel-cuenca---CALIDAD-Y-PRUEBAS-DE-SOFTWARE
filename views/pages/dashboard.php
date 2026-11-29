@@ -8,23 +8,23 @@ require __DIR__ . '/../layouts/sidebar.php';
 ?>
 
 <div class="dashboard-header-bar">
-    <h1 class="dashboard-visually-hidden">Mapa de habitaciones</h1>
+    <h1 class="dashboard-visually-hidden"><span data-i18n>Mapa de habitaciones</span></h1>
     <div class="search-box">
         <label class="search-icon" for="rack-search-input">
             <span aria-hidden="true">🔍</span>
-            <span class="dashboard-visually-hidden">Buscar habitaciones</span>
+            <span class="dashboard-visually-hidden"><span data-i18n>Buscar habitaciones</span></span>
         </label>
-        <input type="text" id="rack-search-input" class="search-input" placeholder="Buscar por N° habitación, DNI, RUC o Nombre..." onkeyup="filterRackRooms()">
+        <input type="text" id="rack-search-input" class="search-input" placeholder="Buscar por N° habitación, DNI, RUC o Nombre..." onkeyup="filterRackRooms()" data-i18n-attrs="placeholder">
     </div>
 
     <div class="rack-stats-pills">
-        <button type="button" class="stat-pill pill-all active-filter" aria-pressed="true" onclick="filterRackByStatus('all', this)">🏨 Todos (<strong id="count-all"><?= count($rooms) ?></strong>)</button>
-        <button type="button" class="stat-pill pill-free" aria-pressed="false" onclick="filterRackByStatus('free', this)">🟢 Libres (<strong id="count-free">0</strong>)</button>
-        <button type="button" class="stat-pill pill-occupied" aria-pressed="false" onclick="filterRackByStatus('occupied', this)">🔵 Ocupadas (<strong id="count-occupied">0</strong>)</button>
-        <button type="button" class="stat-pill pill-overdue" aria-pressed="false" onclick="filterRackByStatus('overdue', this)">⚠️ Vencidas (<strong id="count-overdue">0</strong>)</button>
-        <button type="button" class="stat-pill pill-cleaning" aria-pressed="false" onclick="filterRackByStatus('cleaning', this)">🧹 Limpieza (<strong id="count-cleaning">0</strong>)</button>
-        <button type="button" class="stat-pill pill-reserved" aria-pressed="false" onclick="filterRackByStatus('reserved', this)">📅 Reservadas (<strong id="count-reserved">0</strong>)</button>
-        <button type="button" class="stat-pill pill-maintenance" aria-pressed="false" onclick="filterRackByStatus('maintenance', this)">🔧 Avería (<strong id="count-maintenance">0</strong>)</button>
+        <button type="button" class="stat-pill pill-all active-filter" aria-pressed="true" onclick="filterRackByStatus('all', this)"><span data-i18n>🏨 Todos (</span><strong id="count-all"><?= count($rooms) ?></strong>)</button>
+        <button type="button" class="stat-pill pill-free" aria-pressed="false" onclick="filterRackByStatus('free', this)"><span data-i18n>🟢 Libres (</span><strong id="count-free">0</strong>)</button>
+        <button type="button" class="stat-pill pill-occupied" aria-pressed="false" onclick="filterRackByStatus('occupied', this)"><span data-i18n>🔵 Ocupadas (</span><strong id="count-occupied">0</strong>)</button>
+        <button type="button" class="stat-pill pill-overdue" aria-pressed="false" onclick="filterRackByStatus('overdue', this)"><span data-i18n>⚠️ Vencidas (</span><strong id="count-overdue">0</strong>)</button>
+        <button type="button" class="stat-pill pill-cleaning" aria-pressed="false" onclick="filterRackByStatus('cleaning', this)"><span data-i18n>🧹 Limpieza (</span><strong id="count-cleaning">0</strong>)</button>
+        <button type="button" class="stat-pill pill-reserved" aria-pressed="false" onclick="filterRackByStatus('reserved', this)"><span data-i18n>📅 Reservadas (</span><strong id="count-reserved">0</strong>)</button>
+        <button type="button" class="stat-pill pill-maintenance" aria-pressed="false" onclick="filterRackByStatus('maintenance', this)"><span data-i18n>🔧 Avería (</span><strong id="count-maintenance">0</strong>)</button>
     </div>
 </div>
 
@@ -121,15 +121,15 @@ require __DIR__ . '/../layouts/sidebar.php';
              data-seconds-remaining="<?= $seconds_remaining ?? '' ?>">
             <button type="button"
                     style="position: absolute; inset: 0; z-index: 1; background: transparent; border: 0; border-radius: inherit; cursor: pointer;"
-                    aria-label="Ver detalle de la habitación <?= htmlspecialchars($room_number, ENT_QUOTES | ENT_HTML5, 'UTF-8') ?>"
+                    data-i18n-attrs="aria-label" aria-label="Ver detalle de la habitación <?= htmlspecialchars($room_number, ENT_QUOTES | ENT_HTML5, 'UTF-8') ?>"
                     onclick="openRoomDrawer(<?= $room_id ?>)"></button>
 
             <div class="room-card-header">
                 <div class="room-number-box">
-                    <h3>Hab. <?= htmlspecialchars($room_number, ENT_QUOTES | ENT_HTML5, 'UTF-8') ?></h3>
-                    <span class="room-floor-tag">Piso <?= htmlspecialchars($floor, ENT_QUOTES | ENT_HTML5, 'UTF-8') ?></span>
+                    <h3><span data-i18n>Hab. </span><?= htmlspecialchars($room_number, ENT_QUOTES | ENT_HTML5, 'UTF-8') ?></h3>
+                    <span class="room-floor-tag"><span data-i18n>Piso </span><?= htmlspecialchars($floor, ENT_QUOTES | ENT_HTML5, 'UTF-8') ?></span>
                 </div>
-                <span class="badge-status <?= $status_badge_class ?>"><?= $status_label ?></span>
+                <span class="badge-status <?= $status_badge_class ?>" data-i18n><?= $status_label ?></span>
             </div>
 
             <div class="room-card-body">
@@ -150,28 +150,28 @@ require __DIR__ . '/../layouts/sidebar.php';
 
                     <?php if ($seconds_remaining !== null): ?>
                         <div class="card-timer-row timer-container <?= $seconds_remaining < 0 ? 'card-timer-overdue' : '' ?>" data-seconds="<?= $seconds_remaining ?>">
-                            <span>⏳ Salida:</span>
+                            <span><span data-i18n>⏳ Salida:</span></span>
                             <span class="timer-display"><?= $initial_timer_str ?></span>
                         </div>
                     <?php endif; ?>
 
                     <div class="card-balance-row">
-                        <span>Saldo:</span>
+                        <span><span data-i18n>Saldo:</span></span>
                         <?php if ($pending_balance > 0): ?>
-                            <span class="balance-debt">⚠️ Deuda: S/ <?= number_format($pending_balance, 2) ?></span>
+                            <span class="balance-debt"><span data-i18n>⚠️ Deuda: S/ </span><?= number_format($pending_balance, 2) ?></span>
                         <?php else: ?>
-                            <span class="balance-paid">✅ Pagado (S/ 0.00)</span>
+                            <span class="balance-paid"><span data-i18n>✅ Pagado (S/ 0.00)</span></span>
                         <?php endif; ?>
                     </div>
                 <?php elseif ($room_status === 'cleaning'): ?>
                     <div class="room-cleaning-placeholder">
-                        <span>🧹 Habitación en Limpieza</span>
-                        <small class="text-muted mt-1">Requiere desinfección</small>
+                        <span><span data-i18n>🧹 Habitación en Limpieza</span></span>
+                        <small class="text-muted mt-1"><span data-i18n>Requiere desinfección</span></small>
                     </div>
                 <?php elseif ($room_status === 'maintenance'): ?>
                     <div class="room-cleaning-placeholder" style="background: rgba(239, 68, 68, 0.08); border-color: rgba(239, 68, 68, 0.2);">
-                        <span style="color: #f87171;">⚠️ Fuera de Servicio</span>
-                        <small class="text-muted mt-1">Bloqueada por mantenimiento</small>
+                        <span style="color: #f87171;"><span data-i18n>⚠️ Fuera de Servicio</span></span>
+                        <small class="text-muted mt-1"><span data-i18n>Bloqueada por mantenimiento</span></small>
                     </div>
                 <?php elseif ($room_status === 'reserved'): ?>
                     <div class="guest-card-box" style="border-left: 3px solid #8b5cf6;">
@@ -179,14 +179,14 @@ require __DIR__ . '/../layouts/sidebar.php';
                             <span>📅</span>
                             <strong style="color: #c4b5fd;"><?= htmlspecialchars($upcoming_reservation['guest_name'] ?? 'Reserva Agendada', ENT_QUOTES | ENT_HTML5, 'UTF-8') ?></strong>
                         </div>
-                        <span class="guest-doc-tag" style="color: #a78bfa;">Llegada: <?= htmlspecialchars($upcoming_reservation['check_in_date'] ?? $upcoming_reservation['reserved_check_in_at'] ?? 'Hoy', ENT_QUOTES | ENT_HTML5, 'UTF-8') ?></span>
+                        <span class="guest-doc-tag" style="color: #a78bfa;"><span data-i18n>Llegada: </span><span<?= ($upcoming_reservation['check_in_date'] ?? $upcoming_reservation['reserved_check_in_at'] ?? null) === null ? ' data-i18n' : '' ?>><?= htmlspecialchars($upcoming_reservation['check_in_date'] ?? $upcoming_reservation['reserved_check_in_at'] ?? 'Hoy', ENT_QUOTES | ENT_HTML5, 'UTF-8') ?></span></span>
                     </div>
                 <?php else: ?>
                     <!-- Estado FREE: Si tiene reserva futura programada, mostrar aviso destacado -->
                     <?php if ($upcoming_reservation !== null): ?>
                         <div class="guest-card-box" style="border-left: 3px solid #f59e0b; background: rgba(245, 158, 11, 0.08); padding: 8px 10px; margin-bottom: 6px;">
                             <div style="display: flex; justify-content: space-between; align-items: center;">
-                                <span style="color: #fbbf24; font-size: 0.78rem; font-weight: 700;">📅 PROX. RESERVA</span>
+                                <span style="color: #fbbf24; font-size: 0.78rem; font-weight: 700;"><span data-i18n>📅 PROX. RESERVA</span></span>
                                 <span style="font-size: 0.75rem; color: #fde68a;">
                                     <?= htmlspecialchars(date('d/m H:i', strtotime($upcoming_reservation['check_in_date'] ?? $upcoming_reservation['reserved_check_in_at'] ?? 'now')), ENT_QUOTES | ENT_HTML5, 'UTF-8') ?>
                                 </span>
@@ -196,16 +196,16 @@ require __DIR__ . '/../layouts/sidebar.php';
                             </div>
                             <?php if ($total_future_reservations > 1): ?>
                                 <div style="margin-top: 4px; font-size: 0.75rem; color: #38bdf8; font-weight: 600;">
-                                    ➕ <?= ($total_future_reservations - 1) ?> reserva(s) más en agenda
-                                </div>
+                                    ➕ <?= ($total_future_reservations - 1) ?><span data-i18n> reserva(s) más en agenda
+                                </span></div>
                             <?php endif; ?>
                         </div>
                     <?php endif; ?>
 
                     <div class="room-ready-placeholder">
-                        <span>🟢 Disponible para hospedar</span>
+                        <span><span data-i18n>🟢 Disponible para hospedar</span></span>
                         <?php if ($upcoming_reservation !== null): ?>
-                            <small style="color: #f59e0b; display: block; margin-top: 2px; font-size: 0.76rem;">(Hasta la próxima reserva)</small>
+                            <small style="color: #f59e0b; display: block; margin-top: 2px; font-size: 0.76rem;"><span data-i18n>(Hasta la próxima reserva)</span></small>
                         <?php endif; ?>
                     </div>
                 <?php endif; ?>
@@ -213,35 +213,35 @@ require __DIR__ . '/../layouts/sidebar.php';
 
             <div class="room-card-footer" style="position: relative; z-index: 2;">
                 <?php if ($room_status === 'free'): ?>
-                    <button class="btn btn-success btn-card-action" onclick="openRoomDrawer(<?= $room_id ?>); switchToCheckinForm();">
+                    <button class="btn btn-success btn-card-action" onclick="openRoomDrawer(<?= $room_id ?>); switchToCheckinForm();"><span data-i18n>
                         ⚡ Check-In Express
-                    </button>
+                    </span></button>
                 <?php elseif ($room_status === 'occupied'): ?>
                     <?php if ($is_overdue): ?>
-                        <button class="btn btn-danger btn-card-action" onclick="openRoomDrawer(<?= $room_id ?>)">
+                        <button class="btn btn-danger btn-card-action" onclick="openRoomDrawer(<?= $room_id ?>)"><span data-i18n>
                             ⚠️ Atender Salida / Extender
-                        </button>
+                        </span></button>
                     <?php else: ?>
-                        <button class="btn btn-primary btn-card-action" onclick="openRoomDrawer(<?= $room_id ?>)">
+                        <button class="btn btn-primary btn-card-action" onclick="openRoomDrawer(<?= $room_id ?>)"><span data-i18n>
                             ⚡ Ver Folio & Opciones
-                        </button>
+                        </span></button>
                     <?php endif; ?>
                 <?php elseif ($room_status === 'cleaning'): ?>
-                    <button class="btn btn-warning btn-card-action" onclick="quickReleaseCleaningRoom(<?= $room_id ?>, event)">
+                    <button class="btn btn-warning btn-card-action" onclick="quickReleaseCleaningRoom(<?= $room_id ?>, event)"><span data-i18n>
                         ✨ Liberar Habitación
-                    </button>
+                    </span></button>
                 <?php elseif ($room_status === 'maintenance'): ?>
-                    <button class="btn btn-secondary btn-card-action" onclick="openRoomDrawer(<?= $room_id ?>)">
+                    <button class="btn btn-secondary btn-card-action" onclick="openRoomDrawer(<?= $room_id ?>)"><span data-i18n>
                         ⚙️ Administrar Avería
-                    </button>
+                    </span></button>
                 <?php elseif ($room_status === 'reserved'): ?>
-                    <button class="btn btn-primary btn-card-action" onclick="openRoomDrawer(<?= $room_id ?>)">
+                    <button class="btn btn-primary btn-card-action" onclick="openRoomDrawer(<?= $room_id ?>)"><span data-i18n>
                         🏨 Ocupar Reserva
-                    </button>
+                    </span></button>
                 <?php else: ?>
-                    <button class="btn btn-secondary btn-card-action" onclick="openRoomDrawer(<?= $room_id ?>)">
+                    <button class="btn btn-secondary btn-card-action" onclick="openRoomDrawer(<?= $room_id ?>)"><span data-i18n>
                         ⚙️ Opciones
-                    </button>
+                    </span></button>
                 <?php endif; ?>
             </div>
         </div>

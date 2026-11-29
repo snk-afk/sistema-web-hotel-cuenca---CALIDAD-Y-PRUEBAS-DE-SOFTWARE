@@ -40,7 +40,7 @@ final class AuthController
         $username = is_string($body['username'] ?? null) ? trim($body['username']) : '';
         $password = is_string($body['password'] ?? null) ? trim($body['password']) : '';
 
-        // Check if request is a native browser HTML form submit vs JSON/API/Test
+        // distingue formularios html de solicitudes json o pruebas
         $accept = $_SERVER['HTTP_ACCEPT'] ?? '';
         $is_html_form = str_contains($accept, 'text/html') && isset($_POST['username']);
         $is_json = !$is_html_form;

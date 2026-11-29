@@ -39,13 +39,13 @@ function updateRackStatsCounts() {
     const countMaintEl = document.getElementById('count-maintenance');
     const countReservedEl = document.getElementById('count-reserved');
 
-    if (countAllEl) countAllEl.textContent = cards.length;
-    if (countFreeEl) countFreeEl.textContent = free;
-    if (countOccEl) countOccEl.textContent = occupied;
-    if (countOverdueEl) countOverdueEl.textContent = overdue;
-    if (countCleanEl) countCleanEl.textContent = cleaning;
-    if (countMaintEl) countMaintEl.textContent = maintenance;
-    if (countReservedEl) countReservedEl.textContent = reserved;
+    if (countAllEl) HotelI18n.setText(countAllEl, cards.length);
+    if (countFreeEl) HotelI18n.setText(countFreeEl, free);
+    if (countOccEl) HotelI18n.setText(countOccEl, occupied);
+    if (countOverdueEl) HotelI18n.setText(countOverdueEl, overdue);
+    if (countCleanEl) HotelI18n.setText(countCleanEl, cleaning);
+    if (countMaintEl) HotelI18n.setText(countMaintEl, maintenance);
+    if (countReservedEl) HotelI18n.setText(countReservedEl, reserved);
 }
 
 function filterRackByStatus(status, element) {
@@ -120,12 +120,12 @@ async function quickReleaseCleaningRoom(roomId, event) {
         });
 
         if (res.ok) {
-            showToast('✨ Habitación liberada y lista para recibir nuevos clientes', 'success');
+            showToast(HotelI18n.message('✨ Habitación liberada y lista para recibir nuevos clientes'), 'success');
             setTimeout(() => location.reload(), 500);
         } else {
-            showToast(res.data.message || 'Error al liberar habitación', 'error');
+            showToast((res.data.message ? HotelI18n.message(res.data.message) : HotelI18n.message('Error al liberar habitación')), 'error');
         }
-    } catch (e) {
-        showToast('Error de red al liberar habitación', 'error');
+        } catch {
+        showToast(HotelI18n.message('Error de red al liberar habitación'), 'error');
     }
 }

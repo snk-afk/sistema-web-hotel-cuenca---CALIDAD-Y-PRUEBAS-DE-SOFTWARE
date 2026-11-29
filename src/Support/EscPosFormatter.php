@@ -25,7 +25,7 @@ final class EscPosFormatter
         // 1. Initialize printer
         $b .= self::ESC . '@';
 
-        // 2. Pulse cash drawer if requested (Pin 2, 50ms on, 500ms off)
+        // activa el cajón por el pin 2 durante 50 ms cuando se solicita
         if ($open_drawer) {
             $b .= self::ESC . "p\x00\x19\xFA";
         }
@@ -91,7 +91,7 @@ final class EscPosFormatter
 
         // 10. Paper feed & partial/full cut
         if ($cut_paper) {
-            // Feed 3 lines and cut (GS V 66 0)
+        // avanza tres líneas y corta mediante gs v 66 0
             $b .= self::GS . "V\x42\x00";
         }
 

@@ -24,15 +24,15 @@ function updateUsersMetrics() {
     const total = systemUsersList.length;
     const active = systemUsersList.filter(u => u.is_active).length;
 
-    document.getElementById('metric-users-total').textContent = total;
-    document.getElementById('metric-users-active').textContent = active;
+    HotelI18n.setText(document.getElementById('metric-users-total'), total);
+    HotelI18n.setText(document.getElementById('metric-users-active'), active);
 }
 
 function renderUsersTable() {
     const tbody = document.getElementById('table-users-body');
 
     if (systemUsersList.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-3">No hay usuarios registrados aún.</td></tr>';
+        tbody.innerHTML = "<tr><td colspan=\"6\" class=\"text-center text-muted py-3\"><span data-i18n>No hay usuarios registrados aún.</span></td></tr>";
         return;
     }
 
@@ -42,20 +42,20 @@ function renderUsersTable() {
 
         let roleBadge = '';
         if (roleName.toLowerCase().includes('admin')) {
-            roleBadge = `<span class="badge-role-admin">🛡️ ${escapeHtml(roleName)}</span>`;
+            roleBadge = `<span class="badge-role-admin">🛡️ <span data-i18n>${escapeHtml(roleName)}</span></span>`;
         } else if (roleName.toLowerCase().includes('recep')) {
-            roleBadge = `<span class="badge-role-receptionist">🔑 ${escapeHtml(roleName)}</span>`;
+            roleBadge = `<span class="badge-role-receptionist">🔑 <span data-i18n>${escapeHtml(roleName)}</span></span>`;
         } else if (roleName.toLowerCase().includes('limpieza') || roleName.toLowerCase().includes('house')) {
-            roleBadge = `<span class="badge-role-housekeeping">🧹 ${escapeHtml(roleName)}</span>`;
+            roleBadge = `<span class="badge-role-housekeeping">🧹 <span data-i18n>${escapeHtml(roleName)}</span></span>`;
         } else if (roleName.toLowerCase().includes('manten')) {
-            roleBadge = `<span class="badge-role-maintenance">🔧 ${escapeHtml(roleName)}</span>`;
+            roleBadge = `<span class="badge-role-maintenance">🔧 <span data-i18n>${escapeHtml(roleName)}</span></span>`;
         } else {
-            roleBadge = `<span class="badge-role-default">👤 ${escapeHtml(roleName)}</span>`;
+            roleBadge = `<span class="badge-role-default">👤 <span data-i18n>${escapeHtml(roleName)}</span></span>`;
         }
 
         const statusBadge = user.is_active
-            ? '<span class="badge badge-success">🟢 Activo</span>'
-            : '<span class="badge badge-danger">🔴 Inactivo</span>';
+            ? "<span class=\"badge badge-success\"><span data-i18n>🟢 Activo</span></span>"
+            : "<span class=\"badge badge-danger\"><span data-i18n>🔴 Inactivo</span></span>";
 
         const searchStr = `${user.id} ${user.username} ${user.full_name} ${user.email} ${roleName}`.toLowerCase();
 
@@ -98,7 +98,7 @@ async function handleCreateUserSubmit(event) {
 
     if (!fullName || !username || !email || !password) {
         if (typeof showToast === 'function') {
-            showToast('Complete todos los campos requeridos.', 'warning');
+            showToast(HotelI18n.message('Complete todos los campos requeridos.'), 'warning');
         }
         return;
     }
@@ -106,7 +106,7 @@ async function handleCreateUserSubmit(event) {
     const btn = document.getElementById('btn-submit-user');
     if (btn) {
         btn.disabled = true;
-        btn.textContent = '⏳ Registrando...';
+        HotelI18n.setText(btn, HotelI18n.message('⏳ Registrando...'));
     }
 
     try {
@@ -127,23 +127,23 @@ async function handleCreateUserSubmit(event) {
             closeModal('modal-create-user');
             document.getElementById('form-create-user').reset();
             if (typeof showToast === 'function') {
-                showToast('✅ Usuario creado exitosamente.', 'success');
+                showToast(HotelI18n.message('✅ Usuario creado exitosamente.'), 'success');
             }
             void loadUsersData();
 
         } else {
             if (typeof showToast === 'function') {
-                showToast(`❌ ${result.data.message || 'Error al crear usuario.'}`, 'error');
+                showToast(HotelI18n.message("❌ {0}", [(result.data.message ? HotelI18n.message(result.data.message) : HotelI18n.message('Error al crear usuario.'))]), 'error');
             }
         }
     } catch (e) {
         if (typeof showToast === 'function') {
-            showToast('❌ Error de conexión.', 'error');
+            showToast(HotelI18n.message('❌ Error de conexión.'), 'error');
         }
     } finally {
         if (btn) {
             btn.disabled = false;
-            btn.textContent = '💾 Crear Usuario y Asignar Rol';
+            HotelI18n.setText(btn, HotelI18n.message('💾 Crear Usuario y Asignar Rol'));
         }
     }
 }

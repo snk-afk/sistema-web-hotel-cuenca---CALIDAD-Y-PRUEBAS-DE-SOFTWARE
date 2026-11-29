@@ -2,7 +2,7 @@
 </main>
     </div> <!-- app-body -->
     <footer class="ns-footer">
-        <p class="ns-footer__text">&copy; <?= date('Y') ?> <strong>CS-Hotel System</strong> — PHP 8.4 Pure Architecture. Todos los derechos reservados.</p>
+        <p class="ns-footer__text">&copy; <?= date('Y') ?> <strong><span data-i18n>CS-Hotel System</span></strong><span data-i18n> — PHP 8.4 Pure Architecture. Todos los derechos reservados.</span></p>
     </footer>
 </div> <!-- app-container -->
 

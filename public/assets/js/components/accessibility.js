@@ -32,7 +32,7 @@
                 fontScale: Math.min(MAX_FONT_SCALE, Math.max(MIN_FONT_SCALE, Number(saved.fontScale) || 100)),
                 colorVision
             };
-        } catch (error) {
+        } catch {
             return { ...DEFAULTS };
         }
     }
@@ -40,8 +40,8 @@
     function savePreferences() {
         try {
             window.localStorage.setItem(STORAGE_KEY, JSON.stringify(preferences));
-        } catch (error) {
-            // La accesibilidad sigue funcionando aunque el almacenamiento esté bloqueado.
+        } catch {
+            // la accesibilidad sigue funcionando aunque el almacenamiento esté bloqueado
         }
     }
 
@@ -62,7 +62,7 @@
     function decorateRoomStatuses(scope = document) {
         const selectors = '.badge-status, .ns-drawer__badge, .ns-room-modal__badge, .room-row-item .badge';
         scope.querySelectorAll(selectors).forEach(function (badge) {
-            const label = badge.textContent.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+            const label = HotelI18n.sourceText(badge).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
             let status = '';
             if (label.includes('TIEMPO CUMPLIDO') || label.includes('VENCID')) status = 'overdue';
             else if (label.includes('AVERIA') || label.includes('MANTENIMIENTO')) status = 'maintenance';
@@ -78,8 +78,8 @@
         return `
             <button type="button" class="a11y-option" id="${id}" data-a11y-toggle aria-pressed="false">
                 <span class="a11y-option__text">
-                    <span class="a11y-option__label">${label}</span>
-                    <span class="a11y-option__description">${description}</span>
+                    <span class="a11y-option__label" data-i18n>${label}</span>
+                    <span class="a11y-option__description" data-i18n>${description}</span>
                 </span>
                 <span class="a11y-switch" aria-hidden="true"><span></span></span>
             </button>`;
@@ -89,28 +89,36 @@
         const container = document.createElement('div');
         container.className = 'a11y-widget';
         container.innerHTML = `
-            <button type="button" class="a11y-trigger" aria-label="Abrir menú de accesibilidad" aria-expanded="false" aria-controls="a11y-panel">
+            <button type="button" class="a11y-trigger" aria-label="Abrir menú de accesibilidad" aria-expanded="false" aria-controls="a11y-panel" data-i18n-attrs="aria-label">
                 <span aria-hidden="true">♿</span>
             </button>
             <section class="a11y-panel" id="a11y-panel" role="dialog" aria-modal="false" aria-labelledby="a11y-title" hidden>
                 <div class="a11y-panel__header">
                     <div>
-                        <h2 id="a11y-title">Accesibilidad</h2>
-                        <p>Personaliza la visualización del sistema.</p>
+                        <h2 id="a11y-title"><span data-i18n>Accesibilidad</span></h2>
+                        <p><span data-i18n>Personaliza la visualización del sistema.</span></p>
                     </div>
-                    <button type="button" class="a11y-close" aria-label="Cerrar menú de accesibilidad">×</button>
+                    <button type="button" class="a11y-close" aria-label="Cerrar menú de accesibilidad" data-i18n-attrs="aria-label">×</button>
                 </div>
                 <div class="a11y-panel__content">
+                    <div class="a11y-language">
+                        <label for="a11y-language" data-i18n>Idioma de la interfaz</label>
+                        <select id="a11y-language" class="form-control" translate="no">
+                            <option value="es" lang="es">Español</option>
+                            <option value="en" lang="en">English</option>
+                            <option value="fr" lang="fr">Français</option>
+                        </select>
+                    </div>
                     ${createToggle('a11y-theme', 'Tema claro', 'Alternar entre modo oscuro y claro')}
                     <div class="a11y-font-control" role="group" aria-labelledby="a11y-font-label">
                         <span id="a11y-font-label" class="a11y-option__text">
-                            <span class="a11y-option__label">Tamaño del texto</span>
-                            <span class="a11y-option__description">Entre 80% y 150%</span>
+                            <span class="a11y-option__label"><span data-i18n>Tamaño del texto</span></span>
+                            <span class="a11y-option__description"><span data-i18n>Entre 80% y 150%</span></span>
                         </span>
                         <span class="a11y-font-control__actions">
-                            <button type="button" id="a11y-font-decrease" aria-label="Disminuir tamaño del texto">A−</button>
+                            <button type="button" id="a11y-font-decrease" aria-label="Disminuir tamaño del texto" data-i18n-attrs="aria-label"><span data-i18n>A−</span></button>
                             <output id="a11y-font-value" aria-live="polite">100%</output>
-                            <button type="button" id="a11y-font-increase" aria-label="Aumentar tamaño del texto">A+</button>
+                            <button type="button" id="a11y-font-increase" aria-label="Aumentar tamaño del texto" data-i18n-attrs="aria-label"><span data-i18n>A+</span></button>
                         </span>
                     </div>
                     ${createToggle('a11y-contrast', 'Alto contraste', 'Aumentar la diferencia entre texto y fondo')}
@@ -118,15 +126,15 @@
                     ${createToggle('a11y-links', 'Resaltar enlaces', 'Subrayar y distinguir los enlaces')}
                     ${createToggle('a11y-spacing', 'Espaciado de texto', 'Ampliar letras, palabras y líneas')}
                     <fieldset class="a11y-color-vision" id="a11y-color-vision">
-                        <legend>Visión del color</legend>
-                        <p>Paletas de estado con símbolos y texto redundantes.</p>
-                        <label for="a11y-color-original"><input type="radio" id="a11y-color-original" name="a11y-color-vision" value="original"> <span>Colores originales</span></label>
-                        <label for="a11y-color-protanopia"><input type="radio" id="a11y-color-protanopia" name="a11y-color-vision" value="protanopia"> <span>Paleta para protanopia</span></label>
-                        <label for="a11y-color-deuteranopia"><input type="radio" id="a11y-color-deuteranopia" name="a11y-color-vision" value="deuteranopia"> <span>Paleta para deuteranopia</span></label>
-                        <label for="a11y-color-tritanopia"><input type="radio" id="a11y-color-tritanopia" name="a11y-color-vision" value="tritanopia"> <span>Paleta para tritanopia</span></label>
-                        <label for="a11y-color-accessible"><input type="radio" id="a11y-color-accessible" name="a11y-color-vision" value="accessible"> <span>Accesible general</span></label>
+                        <legend><span data-i18n>Visión del color</span></legend>
+                        <p><span data-i18n>Paletas de estado con símbolos y texto redundantes.</span></p>
+                        <label for="a11y-color-original"><input type="radio" id="a11y-color-original" name="a11y-color-vision" value="original"> <span><span data-i18n>Colores originales</span></span></label>
+                        <label for="a11y-color-protanopia"><input type="radio" id="a11y-color-protanopia" name="a11y-color-vision" value="protanopia"> <span><span data-i18n>Paleta para protanopia</span></span></label>
+                        <label for="a11y-color-deuteranopia"><input type="radio" id="a11y-color-deuteranopia" name="a11y-color-vision" value="deuteranopia"> <span><span data-i18n>Paleta para deuteranopia</span></span></label>
+                        <label for="a11y-color-tritanopia"><input type="radio" id="a11y-color-tritanopia" name="a11y-color-vision" value="tritanopia"> <span><span data-i18n>Paleta para tritanopia</span></span></label>
+                        <label for="a11y-color-accessible"><input type="radio" id="a11y-color-accessible" name="a11y-color-vision" value="accessible"> <span><span data-i18n>Accesible general</span></span></label>
                     </fieldset>
-                    <button type="button" class="a11y-reset" id="a11y-reset">Restablecer configuración</button>
+                    <button type="button" class="a11y-reset" id="a11y-reset"><span data-i18n>Restablecer configuración</span></button>
                     <p class="a11y-status" id="a11y-status" role="status" aria-live="polite"></p>
                 </div>
             </section>`;
@@ -146,6 +154,19 @@
     }
 
     function bindEvents(container) {
+        const languageControl = container.querySelector('#a11y-language');
+        languageControl.value = HotelI18n.language;
+        languageControl.addEventListener('change', async function () {
+            try {
+                await HotelI18n.setLanguage(languageControl.value);
+            } catch {
+                languageControl.value = HotelI18n.language;
+                HotelI18n.setText(document.getElementById('a11y-status'), HotelI18n.message('No se pudo cargar el idioma. Inténtelo nuevamente.'));
+            }
+        });
+        document.addEventListener('hotel:languagechange', function () {
+            languageControl.value = HotelI18n.language;
+        });
         trigger.addEventListener('click', openPanel);
         container.querySelector('.a11y-close').addEventListener('click', closePanel);
         container.querySelector('#a11y-theme').addEventListener('click', function () {
@@ -160,7 +181,7 @@
             control.addEventListener('change', function () {
                 if (!COLOR_VISION_MODES.includes(control.value)) return;
                 preferences.colorVision = control.value;
-                commit(`Visión del color: ${control.parentElement.textContent.trim()}.`);
+                commit(HotelI18n.message('Visión del color: {0}.', [HotelI18n.message(HotelI18n.sourceText(control.parentElement).trim())]));
             });
         });
 
@@ -194,7 +215,7 @@
         applyPreferences();
         savePreferences();
         const status = document.getElementById('a11y-status');
-        if (status) status.textContent = message;
+        if (status) HotelI18n.setText(status, HotelI18n.message(message));
     }
 
     function updateControls() {
@@ -206,7 +227,7 @@
         setPressed('a11y-spacing', preferences.textSpacing);
         const colorVisionControl = panel.querySelector(`input[name="a11y-color-vision"][value="${preferences.colorVision}"]`);
         if (colorVisionControl) colorVisionControl.checked = true;
-        document.getElementById('a11y-font-value').textContent = `${preferences.fontScale}%`;
+        HotelI18n.setText(document.getElementById('a11y-font-value'), HotelI18n.message("{0}%", [preferences.fontScale]));
         document.getElementById('a11y-font-decrease').disabled = preferences.fontScale <= MIN_FONT_SCALE;
         document.getElementById('a11y-font-increase').disabled = preferences.fontScale >= MAX_FONT_SCALE;
     }

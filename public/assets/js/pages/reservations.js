@@ -62,7 +62,7 @@ function initFromUrlParams() {
                         if (found) {
                             openViewReservationModal(found, false);
                         } else if (typeof showToast === 'function') {
-                            showToast(`Reserva #${targetId} no encontrada en el catálogo.`, 'warning');
+                            showToast(HotelI18n.message("Reserva #{0} no encontrada en el catálogo.", [targetId]), 'warning');
                         }
                     }
                 })
@@ -153,34 +153,34 @@ function openViewReservationModal(res, updateUrl = true) {
 
     document.getElementById('view-res-id').value = res.id;
     document.getElementById('view-res-room-number').value = res.room_number;
-    document.getElementById('view-res-title').textContent = `📜 Detalle de Reserva #${res.id} - Hab. ${res.room_number}`;
+    HotelI18n.setText(document.getElementById('view-res-title'), HotelI18n.message("📜 Detalle de Reserva #{0} - Hab. {1}", [res.id, res.room_number]));
 
     const statusMap = {
-        'pending': '<span class="reservation-status-badge status-badge-pending">⏳ Pendiente</span>',
-        'confirmed': '<span class="reservation-status-badge status-badge-confirmed">✅ Confirmada</span>',
-        'checked_in': '<span class="reservation-status-badge status-badge-checked_in">🏨 Hospedado</span>',
-        'cancelled': '<span class="reservation-status-badge status-badge-cancelled">❌ Cancelada</span>',
-        'no_show': '<span class="reservation-status-badge status-badge-no_show">🚫 No-show</span>',
-        'pending_refund': '<span class="reservation-status-badge status-badge-pending_refund">💸 Devolución pendiente</span>',
+        'pending': "<span class=\"reservation-status-badge status-badge-pending\"><span data-i18n>⏳ Pendiente</span></span>",
+        'confirmed': "<span class=\"reservation-status-badge status-badge-confirmed\"><span data-i18n>✅ Confirmada</span></span>",
+        'checked_in': "<span class=\"reservation-status-badge status-badge-checked_in\"><span data-i18n>🏨 Hospedado</span></span>",
+        'cancelled': "<span class=\"reservation-status-badge status-badge-cancelled\"><span data-i18n>❌ Cancelada</span></span>",
+        'no_show': "<span class=\"reservation-status-badge status-badge-no_show\"><span data-i18n>🚫 No-show</span></span>",
+        'pending_refund': "<span class=\"reservation-status-badge status-badge-pending_refund\"><span data-i18n>💸 Devolución pendiente</span></span>",
     };
 
     document.getElementById('view-res-status-badge').innerHTML = statusMap[res.status] || res.status;
-    document.getElementById('view-res-advance').textContent = Number.parseFloat(res.advance_payment) > 0 ? `S/ ${Number.parseFloat(res.advance_payment).toFixed(2)}` : 'S/ 0.00 (Sin adelanto)';
+    HotelI18n.setText(document.getElementById('view-res-advance'), Number.parseFloat(res.advance_payment) > 0 ? HotelI18n.message("S/ {0}", [Number.parseFloat(res.advance_payment).toFixed(2)]) : HotelI18n.message('S/ 0.00 (Sin adelanto)'));
 
-    document.getElementById('view-res-guest-name').textContent = res.guest_name;
-    document.getElementById('view-res-guest-doc').textContent = `${res.guest_document_type}: ${res.guest_document_number}`;
-    document.getElementById('view-res-guest-phone').textContent = res.guest_phone ? `📞 ${res.guest_phone}` : '';
+    HotelI18n.setText(document.getElementById('view-res-guest-name'), res.guest_name);
+    HotelI18n.setText(document.getElementById('view-res-guest-doc'), HotelI18n.message("{0}: {1}", [res.guest_document_type, res.guest_document_number]));
+    HotelI18n.setText(document.getElementById('view-res-guest-phone'), res.guest_phone ? HotelI18n.message("📞 {0}", [res.guest_phone]) : HotelI18n.message(''));
 
-    document.getElementById('view-res-room').textContent = `Habitación ${res.room_number} - ${res.category_name} (Piso ${res.room_floor})`;
-    document.getElementById('view-res-tariff').textContent = `Tarifa: ${res.tariff_name} - S/ ${Number.parseFloat(res.tariff_price).toFixed(2)} (${res.tariff_duration_hours} horas)`;
+    HotelI18n.setText(document.getElementById('view-res-room'), HotelI18n.message("Habitación {0} - {1} (Piso {2})", [res.room_number, res.category_name, res.room_floor]));
+    HotelI18n.setText(document.getElementById('view-res-tariff'), HotelI18n.message("Tarifa: {0} - S/ {1} ({2} horas)", [res.tariff_name, Number.parseFloat(res.tariff_price).toFixed(2), res.tariff_duration_hours]));
 
-    document.getElementById('view-res-checkin').textContent = res.reserved_check_in_at;
-    document.getElementById('view-res-checkout').textContent = res.reserved_check_out_at;
+    HotelI18n.setText(document.getElementById('view-res-checkin'), res.reserved_check_in_at);
+    HotelI18n.setText(document.getElementById('view-res-checkout'), res.reserved_check_out_at);
 
     const notesContainer = document.getElementById('view-res-notes-container');
     const notesText = document.getElementById('view-res-notes');
     if (res.notes && res.notes.trim() !== '') {
-        notesText.textContent = `"${res.notes}"`;
+        HotelI18n.setText(notesText, HotelI18n.message("\"{0}\"", [res.notes]));
         notesContainer.style.display = 'block';
     } else {
         notesContainer.style.display = 'none';
@@ -199,7 +199,7 @@ function openViewReservationModal(res, updateUrl = true) {
 }
 
 async function quickCheckinReservation(reservationId, roomNumber) {
-    if (!confirm(`🏨 ¿Deseas ejecutar el Check-In inmediato de la reserva #${reservationId} para la Habitación ${roomNumber}?`)) {
+    if (!confirm(HotelI18n.render(HotelI18n.message("🏨 ¿Deseas ejecutar el Check-In inmediato de la reserva #{0} para la Habitación {1}?", [reservationId, roomNumber])))) {
         return;
     }
 
@@ -213,29 +213,29 @@ async function quickCheckinReservation(reservationId, roomNumber) {
         });
 
         if (!result.ok || result.data.status !== 'success') {
-            showToast(result.data.message || 'No se pudo realizar el check-in de la reserva.', 'error');
+            showToast((result.data.message ? HotelI18n.message(result.data.message) : HotelI18n.message('No se pudo realizar el check-in de la reserva.')), 'error');
             return;
         }
 
-        showToast('🏨 Check-in completado exitosamente. Habitación asignada a Ocupada.', 'success');
+        showToast(HotelI18n.message('🏨 Check-in completado exitosamente. Habitación asignada a Ocupada.'), 'success');
         setTimeout(() => {
             window.location.href = '/'; // Redirect to Dashboard room grid
         }, 700);
 
     } catch (err) {
         console.error('Error during reservation checkin:', err);
-        showToast('Error al comunicar con el servidor.', 'error');
+        showToast(HotelI18n.message('Error al comunicar con el servidor.'), 'error');
     }
 }
 
 async function quickCancelReservation(reservationId) {
-    if (!confirm(`❌ ¿Estás seguro de cancelar la reserva #${reservationId}? Esta acción liberará el espacio en la habitación.`)) {
+    if (!confirm(HotelI18n.render(HotelI18n.message("❌ ¿Estás seguro de cancelar la reserva #{0}? Esta acción liberará el espacio en la habitación.", [reservationId])))) {
         return;
     }
 
-    const reason = prompt('Ingrese el motivo de la cancelación:');
+    const reason = prompt(HotelI18n.render(HotelI18n.message('Ingrese el motivo de la cancelación:')));
     if (!reason || reason.trim() === '') {
-        showToast('El motivo de cancelación es obligatorio.', 'warning');
+        showToast(HotelI18n.message('El motivo de cancelación es obligatorio.'), 'warning');
         return;
     }
 
@@ -250,7 +250,7 @@ async function quickCancelReservation(reservationId) {
         });
 
         if (!result.ok || result.data.status !== 'success') {
-            showToast(result.data.message || 'No se pudo cancelar la reserva.', 'error');
+            showToast((result.data.message ? HotelI18n.message(result.data.message) : HotelI18n.message('No se pudo cancelar la reserva.')), 'error');
             return;
         }
 
@@ -258,25 +258,25 @@ async function quickCancelReservation(reservationId) {
         const refund_message = settlement.refund_amount > 0
             ? ` Devolución pendiente: S/ ${Number(settlement.refund_amount).toFixed(2)}; penalidad: S/ ${Number(settlement.penalty_amount).toFixed(2)}.`
             : ' Sin devolución pendiente.';
-        showToast(`Reserva cancelada correctamente.${refund_message}`, 'success');
+        showToast(HotelI18n.message("Reserva cancelada correctamente.{0}", [refund_message]), 'success');
         setTimeout(() => {
             window.location.reload();
         }, 600);
 
     } catch (err) {
         console.error('Error during reservation cancellation:', err);
-        showToast('Error al comunicar con el servidor.', 'error');
+        showToast(HotelI18n.message('Error al comunicar con el servidor.'), 'error');
     }
 }
 
 async function quickNoShowReservation(reservationId) {
-    if (!confirm(`🚫 ¿Registrar no-show para la reserva #${reservationId}?`)) {
+    if (!confirm(HotelI18n.render(HotelI18n.message("🚫 ¿Registrar no-show para la reserva #{0}?", [reservationId])))) {
         return;
     }
 
-    const reason = prompt('Ingrese el motivo del no-show:');
+    const reason = prompt(HotelI18n.render(HotelI18n.message('Ingrese el motivo del no-show:')));
     if (!reason || reason.trim() === '') {
-        showToast('El motivo de no-show es obligatorio.', 'warning');
+        showToast(HotelI18n.message('El motivo de no-show es obligatorio.'), 'warning');
         return;
     }
 
@@ -291,15 +291,15 @@ async function quickNoShowReservation(reservationId) {
         });
 
         if (!result.ok || result.data.status !== 'success') {
-            showToast(result.data.message || 'No se pudo registrar el no-show.', 'error');
+            showToast((result.data.message ? HotelI18n.message(result.data.message) : HotelI18n.message('No se pudo registrar el no-show.')), 'error');
             return;
         }
 
-        showToast('No-show registrado. La reserva queda penalizada sin devolución.', 'success');
+        showToast(HotelI18n.message('No-show registrado. La reserva queda penalizada sin devolución.'), 'success');
         setTimeout(() => window.location.reload(), 600);
     } catch (err) {
         console.error('Error during reservation no-show:', err);
-        showToast('Error al comunicar con el servidor.', 'error');
+        showToast(HotelI18n.message('Error al comunicar con el servidor.'), 'error');
     }
 }
 
@@ -322,7 +322,7 @@ function executeModalCancelReservation() {
 if (resId) {
     quickCancelReservation(resId).catch(error => {
         console.error('Error al cancelar la reserva:', error);
-        showToast('No se pudo completar la cancelación. Verifique el estado de la reserva.', 'error');
+        showToast(HotelI18n.message('No se pudo completar la cancelación. Verifique el estado de la reserva.'), 'error');
     });
 }
 
@@ -336,7 +336,7 @@ function executeModalNoShowReservation() {
 if (resId) {
     quickCancelReservation(resId).catch(error => {
         console.error('Error al cancelar la reserva:', error);
-        showToast('No se pudo completar la cancelación. Verifique el estado de la reserva.', 'error');
+        showToast(HotelI18n.message('No se pudo completar la cancelación. Verifique el estado de la reserva.'), 'error');
     });
 }
 

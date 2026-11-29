@@ -50,11 +50,11 @@ async function loadRoomsCatalog() {
         if (result.data.status === 'success' && Array.isArray(result.data.data)) {
             const select = document.getElementById('task-room-id');
             if (select) {
-                select.innerHTML = '<option value="">-- Seleccionar Habitación --</option>';
+                select.innerHTML = "<option value=\"\" data-i18n>-- Seleccionar Habitación --</option>";
                 result.data.data.forEach(r => {
                     const opt = document.createElement('option');
                     opt.value = r.id;
-                    opt.textContent = `Habitación ${r.number} (${r.category_name || r.category}) [${r.status.toUpperCase()}]`;
+                    HotelI18n.setText(opt, HotelI18n.message("Habitación {0} ({1}) [{2}]", [r.number, r.category_name || r.category, HotelI18n.message(r.status.toUpperCase())]));
                     select.appendChild(opt);
                 });
             }
@@ -72,15 +72,15 @@ function updateHousekeepingMetrics() {
     const cleaningRooms = allRoomsList.filter(r => r.status === 'cleaning').length;
     const maintenanceRooms = allRoomsList.filter(r => r.status === 'maintenance').length;
 
-    document.getElementById('metric-tasks-pending').textContent = pendingCount;
-    document.getElementById('metric-tasks-progress').textContent = progressCount;
-    document.getElementById('metric-rooms-cleaning').textContent = cleaningRooms;
-    document.getElementById('metric-rooms-maintenance').textContent = maintenanceRooms;
+    HotelI18n.setText(document.getElementById('metric-tasks-pending'), pendingCount);
+    HotelI18n.setText(document.getElementById('metric-tasks-progress'), progressCount);
+    HotelI18n.setText(document.getElementById('metric-rooms-cleaning'), cleaningRooms);
+    HotelI18n.setText(document.getElementById('metric-rooms-maintenance'), maintenanceRooms);
 
-    document.getElementById('tab-count-all').textContent = housekeepingTasks.length;
-    document.getElementById('tab-count-pending').textContent = pendingCount;
-    document.getElementById('tab-count-progress').textContent = progressCount;
-    document.getElementById('tab-count-completed').textContent = completedCount;
+    HotelI18n.setText(document.getElementById('tab-count-all'), housekeepingTasks.length);
+    HotelI18n.setText(document.getElementById('tab-count-pending'), pendingCount);
+    HotelI18n.setText(document.getElementById('tab-count-progress'), progressCount);
+    HotelI18n.setText(document.getElementById('tab-count-completed'), completedCount);
 }
 
 function filterTasksByTab(status, btn) {
@@ -97,7 +97,7 @@ function renderHousekeepingTable() {
     const tbody = document.getElementById('table-housekeeping-body');
 
     if (housekeepingTasks.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-3">No hay tareas de limpieza o averías registradas.</td></tr>';
+        tbody.innerHTML = "<tr><td colspan=\"7\" class=\"text-center text-muted py-3\"><span data-i18n>No hay tareas de limpieza o averías registradas.</span></td></tr>";
         return;
     }
 
@@ -115,23 +115,23 @@ function renderHousekeepingTable() {
 
         let statusBadge = '';
         if (task.status === 'pending') {
-            statusBadge = '<span class="badge-hk-pending">⏳ PENDIENTE</span>';
+            statusBadge = "<span class=\"badge-hk-pending\"><span data-i18n>⏳ PENDIENTE</span></span>";
         } else if (task.status === 'in_progress') {
-            statusBadge = '<span class="badge-hk-in-progress">🧼 EN CURSO</span>';
+            statusBadge = "<span class=\"badge-hk-in-progress\"><span data-i18n>🧼 EN CURSO</span></span>";
         } else {
-            statusBadge = '<span class="badge-hk-completed">✅ COMPLETADA</span>';
+            statusBadge = "<span class=\"badge-hk-completed\"><span data-i18n>✅ COMPLETADA</span></span>";
         }
 
-        const priorityBadge = `<span class="badge priority-${task.priority}">${task.priority.toUpperCase()}</span>`;
+        const priorityBadge = `<span class="badge priority-${task.priority}"><span data-i18n>${task.priority.toUpperCase()}</span></span>`;
 
         let actionBtns = '';
         if (task.status === 'pending') {
-            actionBtns += `<button class="btn btn-sm btn-info mr-1" onclick="startHousekeepingTask(${task.id})">▶️ Iniciar</button> `;
+            actionBtns += `<button class="btn btn-sm btn-info mr-1" onclick="startHousekeepingTask(${task.id})"><span data-i18n>▶️ Iniciar</span></button> `;
         }
         if (task.status !== 'completed') {
-            actionBtns += `<button class="btn btn-sm btn-success" onclick="completeHousekeepingTask(${task.id})">✅ Completar y Liberar</button>`;
+            actionBtns += `<button class="btn btn-sm btn-success" onclick="completeHousekeepingTask(${task.id})"><span data-i18n>✅ Completar y Liberar</span></button>`;
         } else {
-            actionBtns = '<span class="text-muted" style="font-size: 0.8rem;">Finalizada</span>';
+            actionBtns = "<span class=\"text-muted\" style=\"font-size: 0.8rem;\"><span data-i18n>Finalizada</span></span>";
         }
 
         const searchStr = `${task.id} ${roomNum} ${task.task_type} ${task.priority} ${task.notes || ''}`.toLowerCase();
@@ -139,8 +139,8 @@ function renderHousekeepingTable() {
         html += `
             <tr data-status="${task.status}" data-search="${searchStr}">
                 <td><strong>#${task.id || (idx + 1)}</strong></td>
-                <td><strong>Habitación ${roomNum}</strong></td>
-                <td>${taskType}</td>
+                <td><strong><span data-i18n>Habitación </span>${roomNum}</strong></td>
+                <td><span data-i18n>${taskType}</span></td>
                 <td>${priorityBadge}</td>
                 <td>${statusBadge}</td>
                 <td>${escapeHtml(task.notes || '—')}</td>
@@ -182,13 +182,13 @@ async function updateHousekeepingTask(taskId, action, verb, successMessage) {
     try {
         const result = await postHousekeepingTask({ action, task_id: taskId });
         if (result.ok && result.data.status === 'success') {
-            if (typeof showToast === 'function') showToast(successMessage, 'success');
+            if (typeof showToast === 'function') showToast(HotelI18n.message(successMessage), 'success');
             refreshHousekeepingTasks();
         } else if (typeof showToast === 'function') {
-            showToast(`❌ ${result.data.message || `Error al ${verb} tarea.`}`, 'error');
+            showToast(HotelI18n.message("❌ {0}", [(result.data.message ? HotelI18n.message(result.data.message) : HotelI18n.message("Error al {0} tarea.", [verb]))]), 'error');
         }
     } catch (e) {
-        if (typeof showToast === 'function') showToast(`❌ Error de conexión al ${verb} tarea.`, 'error');
+        if (typeof showToast === 'function') showToast(HotelI18n.message("❌ Error de conexión al {0} tarea.", [verb]), 'error');
     }
 }
 
@@ -212,7 +212,7 @@ async function handleCreateTaskSubmit(event) {
 
     if (!roomId) {
         if (typeof showToast === 'function') {
-            showToast('Seleccione una habitación.', 'warning');
+            showToast(HotelI18n.message('Seleccione una habitación.'), 'warning');
         }
         return;
     }
@@ -220,7 +220,7 @@ async function handleCreateTaskSubmit(event) {
     const btn = document.getElementById('btn-submit-task');
     if (btn) {
         btn.disabled = true;
-        btn.textContent = '⏳ Registrando...';
+        HotelI18n.setText(btn, HotelI18n.message('⏳ Registrando...'));
     }
 
     try {
@@ -235,24 +235,24 @@ async function handleCreateTaskSubmit(event) {
             closeModal('modal-create-task');
             document.getElementById('form-create-task').reset();
             if (typeof showToast === 'function') {
-                showToast('✅ Tarea registrada exitosamente.', 'success');
+                showToast(HotelI18n.message('✅ Tarea registrada exitosamente.'), 'success');
             }
 
             refreshHousekeepingTasks();
 
         } else {
             if (typeof showToast === 'function') {
-                showToast(`❌ ${result.data.message || 'Error al registrar tarea.'}`, 'error');
+                showToast(HotelI18n.message("❌ {0}", [(result.data.message ? HotelI18n.message(result.data.message) : HotelI18n.message('Error al registrar tarea.'))]), 'error');
             }
         }
     } catch (e) {
         if (typeof showToast === 'function') {
-            showToast('❌ Error de conexión.', 'error');
+            showToast(HotelI18n.message('❌ Error de conexión.'), 'error');
         }
     } finally {
         if (btn) {
             btn.disabled = false;
-            btn.textContent = '💾 Asignar y Registrar Tarea';
+            HotelI18n.setText(btn, HotelI18n.message('💾 Asignar y Registrar Tarea'));
         }
     }
 }

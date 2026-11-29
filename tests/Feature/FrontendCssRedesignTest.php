@@ -7,10 +7,8 @@ namespace Tests\Feature;
 use App\Controllers\ViewController;
 use App\Repositories\GuestRepository;
 use App\Services\CashboxService;
-use App\Services\ExpenseService;
 use App\Services\GuestService;
 use App\Services\HousekeepingService;
-use App\Services\InvoiceService;
 use App\Services\ReportService;
 use App\Services\ReservationService;
 use App\Services\RoomService;
@@ -39,10 +37,8 @@ final class FrontendCssRedesignTest extends MySqlTestCase
         $room_service = new RoomService($this->pdo);
         $cashbox_service = new CashboxService($this->pdo);
         $store_service = new StoreService($this->pdo);
-        $expense_service = new ExpenseService($this->pdo);
         $housekeeping_service = new HousekeepingService($this->pdo);
         $user_service = new UserService($this->pdo);
-        $invoice_service = new InvoiceService($this->pdo);
         $report_service = new ReportService($this->pdo);
         $guest_service = new GuestService(new GuestRepository($this->pdo));
         $reservation_service = new ReservationService($this->pdo);
@@ -51,10 +47,8 @@ final class FrontendCssRedesignTest extends MySqlTestCase
             $room_service,
             $cashbox_service,
             $store_service,
-            $expense_service,
             $housekeeping_service,
             $user_service,
-            $invoice_service,
             $report_service,
             $guest_service,
             $reservation_service

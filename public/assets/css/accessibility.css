@@ -683,3 +683,7 @@ button.a11y-option {
         transition-duration: 0.01ms !important;
     }
 }
+/* Language selector belongs to the existing accessibility dialog. */
+.a11y-language { display: grid; gap: .5rem; margin-bottom: 1rem; }
+.a11y-language label { font-weight: 600; }
+.a11y-language select { width: 100%; }

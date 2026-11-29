@@ -15,7 +15,7 @@ function showToast(message, type = 'success') {
     const toast = document.createElement('div');
     toast.className = `alert alert-${type === 'error' ? 'danger' : (type === 'warning' ? 'warning' : 'success')}`;
     toast.style.cssText = 'min-width: 280px; max-width: 420px; margin: 0; box-shadow: 0 10px 25px rgba(0,0,0,0.5); animation: fadeIn 0.3s; font-size: 0.9rem;';
-    toast.textContent = message;
+    HotelI18n.setText(toast, message);
 
     container.appendChild(toast);
     setTimeout(() => toast.remove(), 4000);
@@ -57,7 +57,7 @@ async function apiFetch(url, options = {}) {
 
         // 419: CSRF inválido → recargar para obtener token nuevo
         if (response.status === 419) {
-            showToast('Sesión expirada. Recargando...', 'warning');
+            showToast(HotelI18n.message('Sesión expirada. Recargando...'), 'warning');
             setTimeout(() => window.location.href = '/login', 1500);
             return { ok: false, status: 419, data: { status: 'error', message: 'Token CSRF inválido' } };
         }
@@ -65,7 +65,7 @@ async function apiFetch(url, options = {}) {
         let data = {};
         try {
             data = await response.json();
-        } catch (jsonErr) {
+        } catch {
             data = { status: 'error', message: `Respuesta del servidor (${response.status} ${response.statusText})` };
         }
         return { ok: response.ok, status: response.status, data };
@@ -81,7 +81,7 @@ async function apiFetch(url, options = {}) {
 async function doLogout() {
     try {
         await apiFetch('/api/auth/logout', { method: 'POST' });
-    } catch (e) {
+        } catch {
         // Incluso si falla el logout en el servidor, redirigir al login
     }
     window.location.href = '/login';

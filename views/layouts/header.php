@@ -37,9 +37,10 @@ if (!isset($page_styles) || !is_array($page_styles)) {
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <script src="/assets/js/core/i18n.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="<?= htmlspecialchars($csrf_token, ENT_QUOTES | ENT_HTML5, 'UTF-8') ?>">
-    <title><?= htmlspecialchars($page_title ?? 'CS-Hotel', ENT_QUOTES | ENT_HTML5, 'UTF-8') ?> - CS-Hotel</title>
+    <title data-i18n><?= htmlspecialchars($page_title ?? 'CS-Hotel', ENT_QUOTES | ENT_HTML5, 'UTF-8') ?> - CS-Hotel</title>
     <link rel="stylesheet" href="/assets/css/base.css">
     <link rel="stylesheet" href="/assets/css/accessibility.css">
     <link rel="stylesheet" href="/assets/css/layout.css">
@@ -60,20 +61,20 @@ if (!isset($page_styles) || !is_array($page_styles)) {
 <div class="app-container">
     <header class="ns-header">
         <div class="ns-header__brand">
-            <button type="button" class="ns-nav__toggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="main-nav">
+            <button type="button" class="ns-nav__toggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="main-nav" data-i18n-attrs="aria-label">
                 <span class="ns-nav__toggle-bar"></span>
             </button>
-            <h2>🏨 CS-Hotel System</h2>
+            <h2><span data-i18n>🏨 CS-Hotel System</span></h2>
         </div>
         <div class="ns-header__status">
-            <span class="ns-header__cashbox-badge <?= $shift !== null ? 'is-open' : '' ?>">
-                💳 Caja: <?= $shift !== null ? 'ABIERTA (S/ ' . number_format((float) $shift->expected_cash, 2) . ')' : 'CERRADA' ?>
+            <span class="ns-header__cashbox-badge <?= $shift !== null ? 'is-open' : '' ?>"><span data-i18n>
+                💳 Caja: </span><span data-i18n><?= $shift !== null ? 'ABIERTA (S/ ' . number_format((float) $shift->expected_cash, 2) . ')' : 'CERRADA' ?></span>
             </span>
             <span class="ns-header__user-profile">
                 👤 <?= htmlspecialchars($session_username, ENT_QUOTES | ENT_HTML5, 'UTF-8') ?>
-                <span class="ns-header__user-role"><?= htmlspecialchars($session_role, ENT_QUOTES | ENT_HTML5, 'UTF-8') ?></span>
+                <span class="ns-header__user-role" data-i18n><?= htmlspecialchars($session_role, ENT_QUOTES | ENT_HTML5, 'UTF-8') ?></span>
             </span>
-            <a href="#" class="ns-header__logout" onclick="doLogout(); return false;">Cerrar sesión</a>
+            <a href="#" class="ns-header__logout" onclick="doLogout(); return false;"><span data-i18n>Cerrar sesión</span></a>
         </div>
     </header>
     <div class="app-body">

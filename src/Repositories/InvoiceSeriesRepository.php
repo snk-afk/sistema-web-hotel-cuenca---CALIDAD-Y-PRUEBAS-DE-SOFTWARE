@@ -78,16 +78,14 @@ final class InvoiceSeriesRepository
             $series_obj = $this->createSeries($document_type, $default_series, 0);
         }
 
-        // Safety check: ensure current_number is not behind the actual max number
-        // in the invoices table (can happen if data was seeded/migrated manually).
+        // evita retrocesos si una carga o migración manual adelantó la numeración
         $max_stmt = $this->db->prepare(
             'SELECT COALESCE(MAX(number), 0) FROM invoices WHERE document_type = :dt AND series = :series'
         );
         $max_stmt->execute(['dt' => $document_type, 'series' => $series_obj->series]);
         $max_used = (int) $max_stmt->fetchColumn();
 
-        // Use a local variable for the effective current number to avoid mutating
-        // the readonly model. If the DB is behind the invoices table, sync forward.
+        // sincroniza hacia adelante sin modificar el modelo de solo lectura
         $effective_current_number = max($series_obj->current_number, $max_used);
 
         $next_number = $effective_current_number + 1;
@@ -105,7 +103,7 @@ final class InvoiceSeriesRepository
             'current_number' => $effective_current_number,
         ]);
 
-        // Verify the row was actually updated (optimistic lock check)
+        // confirma la actualización mediante bloqueo optimista
         if ($stmt->rowCount() === 0) {
             throw new RuntimeException(
                 "No se pudo reservar el número de comprobante: otro proceso lo tomó. Reintente."

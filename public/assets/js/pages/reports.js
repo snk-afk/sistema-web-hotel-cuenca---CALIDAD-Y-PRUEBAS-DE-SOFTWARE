@@ -66,12 +66,12 @@ function renderOccupancyKpis(data) {
     const adr = Number.parseFloat(data.adr) || 0;
     const revpar = Number.parseFloat(data.revpar) || 0;
 
-    document.getElementById('kpi-occupancy-rate').textContent = `${rate.toFixed(1)} %`;
-    document.getElementById('kpi-occupancy-rooms-count').textContent = `${occupied} de ${total} habitaciones ocupadas`;
+    HotelI18n.setText(document.getElementById('kpi-occupancy-rate'), HotelI18n.message("{0} %", [rate.toFixed(1)]));
+    HotelI18n.setText(document.getElementById('kpi-occupancy-rooms-count'), HotelI18n.message("{0} de {1} habitaciones ocupadas", [occupied, total]));
     document.getElementById('kpi-occupancy-fill').style.width = `${Math.min(100, rate)}%`;
 
-    document.getElementById('kpi-adr-value').textContent = `S/ ${adr.toFixed(2)}`;
-    document.getElementById('kpi-revpar-value').textContent = `S/ ${revpar.toFixed(2)}`;
+    HotelI18n.setText(document.getElementById('kpi-adr-value'), HotelI18n.message("S/ {0}", [adr.toFixed(2)]));
+    HotelI18n.setText(document.getElementById('kpi-revpar-value'), HotelI18n.message("S/ {0}", [revpar.toFixed(2)]));
 }
 
 function renderFinancialSummary(data) {
@@ -84,18 +84,18 @@ function renderFinancialSummary(data) {
 
     // Header KPI
     const kpiProfit = document.getElementById('kpi-net-profit');
-    kpiProfit.textContent = `${netProfit >= 0 ? '+' : ''} S/ ${netProfit.toFixed(2)}`;
+    HotelI18n.setText(kpiProfit, HotelI18n.message("{0} S/ {1}", [netProfit >= 0 ? '+' : '', netProfit.toFixed(2)]));
     kpiProfit.className = `reports-metric-value ${netProfit >= 0 ? 'text-success' : 'text-danger'}`;
 
     // Table values
-    document.getElementById('fin-acc-income').textContent = `S/ ${acc.toFixed(2)}`;
-    document.getElementById('fin-store-income').textContent = `S/ ${store.toFixed(2)}`;
-    document.getElementById('fin-other-income').textContent = `S/ ${other.toFixed(2)}`;
-    document.getElementById('fin-total-income').textContent = `S/ ${totalIncome.toFixed(2)}`;
-    document.getElementById('fin-total-expenses').textContent = `- S/ ${totalExp.toFixed(2)}`;
+    HotelI18n.setText(document.getElementById('fin-acc-income'), HotelI18n.message("S/ {0}", [acc.toFixed(2)]));
+    HotelI18n.setText(document.getElementById('fin-store-income'), HotelI18n.message("S/ {0}", [store.toFixed(2)]));
+    HotelI18n.setText(document.getElementById('fin-other-income'), HotelI18n.message("S/ {0}", [other.toFixed(2)]));
+    HotelI18n.setText(document.getElementById('fin-total-income'), HotelI18n.message("S/ {0}", [totalIncome.toFixed(2)]));
+    HotelI18n.setText(document.getElementById('fin-total-expenses'), HotelI18n.message("- S/ {0}", [totalExp.toFixed(2)]));
 
     const finNet = document.getElementById('fin-net-profit');
-    finNet.textContent = `${netProfit >= 0 ? '+' : ''} S/ ${netProfit.toFixed(2)}`;
+    HotelI18n.setText(finNet, HotelI18n.message("{0} S/ {1}", [netProfit >= 0 ? '+' : '', netProfit.toFixed(2)]));
     finNet.className = netProfit >= 0 ? 'text-success' : 'text-danger';
 
     // Shares
@@ -105,11 +105,11 @@ function renderFinancialSummary(data) {
     const expShare = totalIncome > 0 ? ((totalExp / totalIncome) * 100).toFixed(1) : '0.0';
     const margin = totalIncome > 0 ? ((netProfit / totalIncome) * 100).toFixed(1) : '0.0';
 
-    document.getElementById('fin-acc-share').textContent = `${accShare}%`;
-    document.getElementById('fin-store-share').textContent = `${storeShare}%`;
-    document.getElementById('fin-other-share').textContent = `${otherShare}%`;
-    document.getElementById('fin-expenses-share').textContent = `${expShare}% de ingresos`;
-    document.getElementById('fin-profit-margin').textContent = `Margen: ${margin}%`;
+    HotelI18n.setText(document.getElementById('fin-acc-share'), HotelI18n.message("{0}%", [accShare]));
+    HotelI18n.setText(document.getElementById('fin-store-share'), HotelI18n.message("{0}%", [storeShare]));
+    HotelI18n.setText(document.getElementById('fin-other-share'), HotelI18n.message("{0}%", [otherShare]));
+    HotelI18n.setText(document.getElementById('fin-expenses-share'), HotelI18n.message("{0}% de ingresos", [expShare]));
+    HotelI18n.setText(document.getElementById('fin-profit-margin'), HotelI18n.message("Margen: {0}%", [margin]));
 }
 
 // ─── FILTER HANDLERS ───────────────────────────────────────
@@ -141,7 +141,7 @@ function applyQuickReportFilter(range, btn) {
 
     document.getElementById('report-filter-from').value = currentReportFilter.from || '';
     document.getElementById('report-filter-to').value = currentReportFilter.to || '';
-    document.getElementById('report-period-label').textContent = `Período: ${currentReportFilter.label}`;
+    HotelI18n.setText(document.getElementById('report-period-label'), HotelI18n.message("Período: {0}", [HotelI18n.message(currentReportFilter.label)]));
 
     
 document.addEventListener('DOMContentLoaded', () => {
@@ -164,10 +164,10 @@ function handleCustomDateReportFilter(event) {
     currentReportFilter = {
         from: fromVal || null,
         to: toVal || null,
-        label: `${fromVal || 'Inicio'} a ${toVal || 'Hoy'}`
+        label: HotelI18n.message('{0} a {1}', [fromVal || HotelI18n.message('Inicio'), toVal || HotelI18n.message('Hoy')])
     };
 
-    document.getElementById('report-period-label').textContent = `Período: ${currentReportFilter.label}`;
+    HotelI18n.setText(document.getElementById('report-period-label'), HotelI18n.message("Período: {0}", [HotelI18n.message(currentReportFilter.label)]));
     
 document.addEventListener('DOMContentLoaded', () => {
     loadReportsData().catch(error => {

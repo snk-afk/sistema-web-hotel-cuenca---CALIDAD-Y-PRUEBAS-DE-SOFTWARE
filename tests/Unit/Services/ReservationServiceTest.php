@@ -641,14 +641,17 @@ final class ReservationServiceTest extends TestCase
 
         $res = $this->service->createReservation($room->id, $guest->id, $tariff->id, '2026-09-30 12:00:00', 0.00, 1);
 
-        $settlement_service = new ReservationSettlementService($this->pdo);
+        $settlement_service = new ReservationSettlementService(
+            db: $this->pdo,
+            clock: new \DateTimeImmutable('2026-09-28 12:00:00')
+        );
         $settlement = $settlement_service->requestCancellation($res->id, 1, 'Cancelación de prueba');
 
         $updated_res = $this->reservation_repo->findById($res->id);
         $this->assertEquals('cancelled', $updated_res->status);
         $this->assertEquals('no_refund', $settlement->status);
 
-        // Cancelling again throws DomainException
+        // una reserva liquidada no puede cancelarse nuevamente
         $this->expectException(DomainException::class);
         $settlement_service->requestCancellation($res->id, 1, 'Segunda cancelación');
     }

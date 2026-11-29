@@ -40,7 +40,7 @@ final class Router
         $raw_path = parse_url($uri, PHP_URL_PATH);
         $path = is_string($raw_path) && $raw_path !== '' ? $raw_path : '/';
 
-        // Strip /public prefix if hostinger rewrite passes /public/route
+        // elimina el prefijo public cuando la reescritura del servidor lo conserva
         if (str_starts_with($path, '/public/')) {
             $path = substr($path, 7);
         } elseif ($path === '/public') {

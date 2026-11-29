@@ -141,7 +141,7 @@ final class ReservationController
                     );
                     $guest_id = $new_guest->id;
                 } catch (\Throwable) {
-                    // In case of duplicate or constraint, fallback
+                // continúa sin huésped asociado si existe un duplicado o restricción
                 }
             }
         }

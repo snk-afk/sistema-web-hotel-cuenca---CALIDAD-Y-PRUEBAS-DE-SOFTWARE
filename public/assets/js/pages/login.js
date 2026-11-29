@@ -11,7 +11,7 @@ async function handleLoginSubmit(e) {
 
   if (!username || !password) {
     if (alertBox) {
-      alertBox.textContent = "Ingrese usuario y contraseña";
+      HotelI18n.setText(alertBox, HotelI18n.message("Ingrese usuario y contraseña"));
       alertBox.style.display = "block";
     }
     return;
@@ -28,14 +28,13 @@ async function handleLoginSubmit(e) {
       window.location.href = "/";
     } else {
       if (alertBox) {
-        alertBox.textContent =
-          res.data.message || "Usuario o contraseña incorrectos";
+        HotelI18n.setText(alertBox, HotelI18n.message(res.data.message || "Usuario o contraseña incorrectos"));
         alertBox.style.display = "block";
       }
     }
-  } catch (err) {
+        } catch {
     if (alertBox) {
-      alertBox.textContent = "Error de conexión con el servidor";
+      HotelI18n.setText(alertBox, HotelI18n.message("Error de conexión con el servidor"));
       alertBox.style.display = "block";
     }
   }

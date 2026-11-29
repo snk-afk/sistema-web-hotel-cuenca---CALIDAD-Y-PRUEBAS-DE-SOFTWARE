@@ -34,15 +34,15 @@ function toggleGuestModalDocType() {
     const lblName = document.getElementById('lbl-modal-name');
 
     if (docType === 'RUC') {
-        if (lblDoc) lblDoc.textContent = 'RUC (11 dígitos):';
-        if (lblName) lblName.textContent = 'Razón Social:';
+        if (lblDoc) HotelI18n.setText(lblDoc, HotelI18n.message('RUC (11 dígitos):'));
+        if (lblName) HotelI18n.setText(lblName, HotelI18n.message('Razón Social:'));
         if (docNum) {
             docNum.placeholder = 'Ej: 20601234567';
             docNum.maxLength = 11;
         }
     } else {
-        if (lblDoc) lblDoc.textContent = 'DNI (8 dígitos):';
-        if (lblName) lblName.textContent = 'Nombre Completo:';
+        if (lblDoc) HotelI18n.setText(lblDoc, HotelI18n.message('DNI (8 dígitos):'));
+        if (lblName) HotelI18n.setText(lblName, HotelI18n.message('Nombre Completo:'));
         if (docNum) {
             docNum.placeholder = 'Ej: 74819203';
             docNum.maxLength = 8;
@@ -51,7 +51,7 @@ function toggleGuestModalDocType() {
 }
 
 function openCreateGuestModal() {
-    document.getElementById('modal-guest-title').textContent = '➕ Registrar Nuevo Huésped';
+    HotelI18n.setText(document.getElementById('modal-guest-title'), HotelI18n.message('➕ Registrar Nuevo Huésped'));
     document.getElementById('guest-form-id').value = '';
     document.getElementById('guest-form-doc-type').value = 'DNI';
     document.getElementById('guest-form-doc-num').value = '';
@@ -60,13 +60,13 @@ function openCreateGuestModal() {
     document.getElementById('guest-form-email').value = '';
     document.getElementById('guest-form-address').value = '';
     document.getElementById('guest-form-notes').value = '';
-    document.getElementById('btn-save-guest').textContent = 'Guardar Huésped';
+    HotelI18n.setText(document.getElementById('btn-save-guest'), HotelI18n.message('Guardar Huésped'));
     toggleGuestModalDocType();
     openModal('modal-guest-form');
 }
 
 function openEditGuestModal(id, docType, docNum, name, phone, email, address, notes) {
-    document.getElementById('modal-guest-title').textContent = `✏️ Editar Huésped: ${name}`;
+    HotelI18n.setText(document.getElementById('modal-guest-title'), HotelI18n.message("✏️ Editar Huésped: {0}", [name]));
     document.getElementById('guest-form-id').value = id;
     document.getElementById('guest-form-doc-type').value = docType || 'DNI';
     document.getElementById('guest-form-doc-num').value = docNum || '';
@@ -75,7 +75,7 @@ function openEditGuestModal(id, docType, docNum, name, phone, email, address, no
     document.getElementById('guest-form-email').value = email || '';
     document.getElementById('guest-form-address').value = address || '';
     document.getElementById('guest-form-notes').value = notes || '';
-    document.getElementById('btn-save-guest').textContent = 'Actualizar Huésped';
+    HotelI18n.setText(document.getElementById('btn-save-guest'), HotelI18n.message('Actualizar Huésped'));
     toggleGuestModalDocType();
     openModal('modal-guest-form');
 }
@@ -85,7 +85,7 @@ async function lookupGuestDocumentInModal() {
     const docNum = document.getElementById('guest-form-doc-num').value.trim();
 
     if (!docNum) {
-        showToast('Ingrese el número de documento para consultar', 'warning');
+        showToast(HotelI18n.message('Ingrese el número de documento para consultar'), 'warning');
         return;
     }
 
@@ -99,19 +99,19 @@ async function lookupGuestDocumentInModal() {
                 if (g.phone) document.getElementById('guest-form-phone').value = g.phone;
                 if (g.email) document.getElementById('guest-form-email').value = g.email;
                 if (g.address) document.getElementById('guest-form-address').value = g.address;
-                showToast(`Huésped encontrado en el sistema: ${g.name}`);
+                showToast(HotelI18n.message("Huésped encontrado en el sistema: {0}", [g.name]));
             } else if (data.external_data) {
                 const ext = data.external_data;
                 const fullName = ext.company_name || `${ext.first_name || ''} ${ext.last_name || ''}`.trim();
                 document.getElementById('guest-form-name').value = fullName;
                 if (ext.address) document.getElementById('guest-form-address').value = ext.address;
-                showToast(`Datos validados con RENIEC/SUNAT: ${fullName}`);
+                showToast(HotelI18n.message("Datos validados con RENIEC/SUNAT: {0}", [fullName]));
             } else {
-                showToast('Documento no encontrado. Complete los datos manualmente.', 'warning');
+                showToast(HotelI18n.message('Documento no encontrado. Complete los datos manualmente.'), 'warning');
             }
         }
     } catch (e) {
-        showToast('Error al consultar padrón', 'error');
+        showToast(HotelI18n.message('Error al consultar padrón'), 'error');
     }
 }
 
@@ -145,14 +145,14 @@ async function handleGuestFormSubmit(e) {
         });
 
         if (res.ok) {
-            showToast(res.data.message || (isEdit ? 'Huésped actualizado exitosamente' : 'Huésped registrado exitosamente'));
+            showToast((res.data.message ? HotelI18n.message(res.data.message) : isEdit) ? HotelI18n.message('Huésped actualizado exitosamente') : HotelI18n.message('Huésped registrado exitosamente'));
             closeModal('modal-guest-form');
             setTimeout(() => location.reload(), 600);
         } else {
-            showToast(res.data.message || 'Error al guardar huésped', 'error');
+            showToast((res.data.message ? HotelI18n.message(res.data.message) : HotelI18n.message('Error al guardar huésped')), 'error');
         }
-    } catch (err) {
-        showToast('Error de comunicación con el servidor', 'error');
+        } catch {
+        showToast(HotelI18n.message('Error de comunicación con el servidor'), 'error');
     }
 }
 
@@ -163,7 +163,7 @@ async function openGuestProfileModal(guestId) {
     currentProfileGuestId = guestId;
     currentProfileGuestDoc = null;
     const historyBody = document.getElementById('guest-history-body');
-    historyBody.innerHTML = '<tr><td colspan="8" class="text-center text-muted">Cargando ficha...</td></tr>';
+    historyBody.innerHTML = "<tr><td colspan=\"8\" class=\"text-center text-muted\"><span data-i18n>Cargando ficha...</span></td></tr>";
     openModal('modal-guest-profile');
 
     try {
@@ -172,12 +172,12 @@ async function openGuestProfileModal(guestId) {
             const guest = res.data.data.find(g => g.id === guestId);
             if (guest) {
                 currentProfileGuestDoc = guest.document_number;
-                document.getElementById('profile-guest-name').textContent = guest.name;
-                document.getElementById('profile-guest-doc').textContent = `${guest.document_type}: ${guest.document_number}`;
-                document.getElementById('profile-guest-phone').textContent = `📱 ${guest.phone || 'Sin teléfono'}`;
-                document.getElementById('profile-total-visits').textContent = guest.stays_count || 0;
-                document.getElementById('profile-total-spent').textContent = `S/ ${Number.parseFloat(guest.total_spent || 0).toFixed(2)}`;
-                document.getElementById('profile-guest-address').textContent = guest.address || 'No especificada';
+                HotelI18n.setText(document.getElementById('profile-guest-name'), guest.name);
+                HotelI18n.setText(document.getElementById('profile-guest-doc'), HotelI18n.message("{0}: {1}", [guest.document_type, guest.document_number]));
+                HotelI18n.setText(document.getElementById('profile-guest-phone'), HotelI18n.message("📱 {0}", [guest.phone || HotelI18n.message('Sin teléfono')]));
+                HotelI18n.setText(document.getElementById('profile-total-visits'), guest.stays_count || 0);
+                HotelI18n.setText(document.getElementById('profile-total-spent'), HotelI18n.message("S/ {0}", [Number.parseFloat(guest.total_spent || 0).toFixed(2)]));
+                HotelI18n.setText(document.getElementById('profile-guest-address'), guest.address || HotelI18n.message('No especificada'));
 
                 const isVip = guest.stays_count >= 2 || (guest.notes && guest.notes.toUpperCase().includes('VIP'));
                 const vipBadge = document.getElementById('profile-guest-vip');
@@ -200,13 +200,13 @@ async function openGuestProfileModal(guestId) {
                     staysHtml += `
                         <tr>
                             <td>#${s.id}</td>
-                            <td><strong>Hab. ${r.number}</strong></td>
+                            <td><strong><span data-i18n>Hab. </span>${r.number}</strong></td>
                             <td><span class="category-chip">${r.category_name}</span></td>
                             <td>${s.check_in_at}</td>
                             <td>${s.expected_check_out_at}</td>
-                            <td>S/ ${Number.parseFloat(s.applied_price).toFixed(2)}</td>
-                            <td><strong class="text-success">S/ ${Number.parseFloat(s.total_charges || s.applied_price).toFixed(2)}</strong></td>
-                            <td><span class="badge badge-primary">ACTIVA</span></td>
+                            <td><span data-i18n>S/ </span>${Number.parseFloat(s.applied_price).toFixed(2)}</td>
+                            <td><strong class="text-success"><span data-i18n>S/ </span>${Number.parseFloat(s.total_charges || s.applied_price).toFixed(2)}</strong></td>
+                            <td><span class="badge badge-primary"><span data-i18n>ACTIVA</span></span></td>
                         </tr>
                     `;
                 });
@@ -214,11 +214,11 @@ async function openGuestProfileModal(guestId) {
         }
 
         if (staysHtml === '') {
-            staysHtml = '<tr><td colspan="8" class="text-center text-muted py-3">No hay estancias activas recientes registradas.</td></tr>';
+            staysHtml = "<tr><td colspan=\"8\" class=\"text-center text-muted py-3\"><span data-i18n>No hay estancias activas recientes registradas.</span></td></tr>";
         }
         historyBody.innerHTML = staysHtml;
     } catch (e) {
-        historyBody.innerHTML = '<tr><td colspan="8" class="text-center text-muted">Error al cargar historial.</td></tr>';
+        historyBody.innerHTML = "<tr><td colspan=\"8\" class=\"text-center text-muted\"><span data-i18n>Error al cargar historial.</span></td></tr>";
     }
 }
 

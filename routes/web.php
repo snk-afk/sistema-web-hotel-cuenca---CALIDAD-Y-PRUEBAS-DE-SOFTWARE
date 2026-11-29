@@ -5,12 +5,10 @@ declare(strict_types=1);
 use App\Controllers\AuditLogController;
 use App\Controllers\AuthController;
 use App\Controllers\CashboxController;
-use App\Controllers\ExpenseController;
 use App\Controllers\GuestController;
 use App\Controllers\HealthController;
 use App\Controllers\HousekeepingController;
 use App\Controllers\InvoiceController;
-use App\Controllers\OtherIncomeController;
 use App\Controllers\ProductController;
 use App\Controllers\ReportController;
 use App\Controllers\ReservationController;
@@ -48,11 +46,8 @@ $router->get('/reservas', [ViewController::class, 'reservations']);
 $router->get('/folios', [ViewController::class, 'folios']);
 $router->get('/tienda', [ViewController::class, 'store']);
 $router->get('/caja', [ViewController::class, 'cashbox']);
-$router->get('/egresos', [ViewController::class, 'expenses']);
 $router->get('/limpieza', [ViewController::class, 'housekeeping']);
 $router->get('/usuarios', [ViewController::class, 'users']);
-$router->get('/comprobantes', [ViewController::class, 'invoices']);
-$router->get('/comprobantes/download', [InvoiceController::class, 'download']);
 $router->get('/reportes', [ViewController::class, 'reports']);
 
 // Auth & Users API
@@ -97,19 +92,11 @@ $router->post('/api/products', [ProductController::class, 'create']);
 $router->post('/api/store/sales', [StoreController::class, 'sellDirect']);
 $router->post('/api/store/charge-to-room', [StoreController::class, 'chargeToRoom']);
 
-// Expenses & Other Incomes API
-$router->get('/api/expenses', [ExpenseController::class, 'index']);
-$router->post('/api/expenses', [ExpenseController::class, 'create']);
-$router->get('/api/other-incomes', [OtherIncomeController::class, 'index']);
-$router->post('/api/other-incomes', [OtherIncomeController::class, 'create']);
-
 // Housekeeping & Maintenance Tasks API
 $router->get('/api/housekeeping/tasks', [HousekeepingController::class, 'index']);
 $router->post('/api/housekeeping/tasks', [HousekeepingController::class, 'handlePost']);
 
-// Invoices & Billing SUNAT/R2 API
-$router->get('/api/invoices', [InvoiceController::class, 'index']);
-$router->post('/api/invoices/issue', [InvoiceController::class, 'issue']);
+// Impresión y descarga de comprobantes generados por checkout y tienda.
 $router->get('/api/invoices/{id}/escpos', [InvoiceController::class, 'escpos']);
 $router->get('/storage/comprobantes/{file}', [StorageController::class, 'download']);
 

@@ -322,7 +322,7 @@ final class RoomController
                 );
                 $guest_id = $guest->id;
             } catch (\Throwable) {
-                // If auto-create encounters any constraint, proceed with guest_id null
+                // continúa sin huésped asociado si el registro automático falla
             }
         }
 

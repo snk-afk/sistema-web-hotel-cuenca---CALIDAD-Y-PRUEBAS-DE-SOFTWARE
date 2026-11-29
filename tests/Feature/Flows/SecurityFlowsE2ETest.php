@@ -74,7 +74,7 @@ final class SecurityFlowsE2ETest extends MySqlTestCase
     /**
      * CA-2: Acceso con sesión pero sin permiso rechazado.
      */
-    public function testHousekeeperCannotIssueInvoices(): void
+    public function testHousekeeperCannotManageProducts(): void
     {
         $housekeeper_role = $this->role_repo->create('housekeeper', 'Mucama');
         $user = $this->user_repo->create($housekeeper_role->id, 'cleaner', 'clean@hotel.com', 'hash', 'Cleaner');
@@ -85,7 +85,7 @@ final class SecurityFlowsE2ETest extends MySqlTestCase
         $_SERVER['HTTP_X_CSRF_TOKEN'] = Session::csrfToken();
 
         try {
-            $this->middleware->check('POST', '/api/invoices/issue');
+            $this->middleware->check('POST', '/api/products');
             $this->fail('Expected AuthException with 403');
         } catch (AuthException $e) {
             $this->assertEquals(403, $e->http_status);
